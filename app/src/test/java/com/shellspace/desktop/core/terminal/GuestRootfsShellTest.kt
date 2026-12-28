@@ -16,8 +16,11 @@ class GuestRootfsShellTest {
         val root = tmp.newFolder("alpine-rootfs")
         File(root, "bin").mkdirs()
         File(root, "bin/busybox").writeBytes(byteArrayOf(0x7f, 0x45, 0x4c, 0x46))
-        Files.createSymbolicLink(File(root, "bin/sh").toPath(), File("/bin/busybox").toPath())
-        // Host-style exists() is false for absolute guest symlink
+        Files.createSymbolicLink(
+            File(root, "bin/sh").toPath(),
+            File("/bin/busybox-shellspace-guest-test").toPath()
+        )
+        // Host-style exists() is false for dangling absolute guest symlink
         assertFalse(File(root, "bin/sh").exists())
         assertTrue(TerminalLauncher.guestRootfsHasShell(root))
     }

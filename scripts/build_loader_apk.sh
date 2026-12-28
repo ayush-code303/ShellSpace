@@ -8,8 +8,16 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-D8="${D8:-$SDK/build-tools/${D8_BUILD_TOOLS:-30.0.3}/d8}"
-[[ -x "$D8" ]] || { echo "error: d8 not found at $D8 (set ANDROID_HOME, D8_BUILD_TOOLS or D8)" >&2; exit 1; }
+if [[ -z "${D8:-}" ]]; then
+  if [[ -n "${D8_BUILD_TOOLS:-}" ]]; then
+    D8="$SDK/build-tools/${D8_BUILD_TOOLS}/d8"
+  elif [[ -x "$SDK/build-tools/30.0.3/d8" ]]; then
+    D8="$SDK/build-tools/30.0.3/d8"
+  else
+    D8="$(find "$SDK/build-tools" -maxdepth 2 -name d8 -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+  fi
+fi
+[[ -n "$D8" && -x "$D8" ]] || { echo "error: d8 not found under $SDK/build-tools (set ANDROID_HOME, D8_BUILD_TOOLS or D8)" >&2; exit 1; }
 OUT="$ROOT/app/src/main/assets/loader.apk"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/loader.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT

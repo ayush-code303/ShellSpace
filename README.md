@@ -16,8 +16,10 @@
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=for-the-badge&logo=gnu&logoColor=white" alt="GPL-3.0 License">
   </a>
+  <a href="https://ayush-code303.github.io/ShellSpace/">
+    <img src="https://img.shields.io/badge/Live%20Web%20Companion-GitHub%20Pages-38BDF8?style=for-the-badge&logo=react&logoColor=white" alt="Web Companion">
+  </a>
   <img src="https://img.shields.io/badge/Android-Kotlin%20%C2%B7%20Compose-8B5CF6?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin Jetpack Compose">
-  <img src="https://img.shields.io/badge/Web%20Companion-React%2019%20%C2%B7%20Vite-38BDF8?style=for-the-badge&logo=react&logoColor=white" alt="React 19 Vite">
 </div>
 
 ---

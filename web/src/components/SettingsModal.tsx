@@ -301,7 +301,7 @@ export const SettingsModal: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               icon={<Scale size={18} />}
               color="var(--ss-text-muted)"
               title="Open-source license"
-              subtitle="GNU GPL v3.0 · ShellSpace v0.5"
+              subtitle="GNU GPL v3.0 · ShellSpace v1.0"
               onClick={() => setShowLegal(true)}
             />
           </GroupCard>

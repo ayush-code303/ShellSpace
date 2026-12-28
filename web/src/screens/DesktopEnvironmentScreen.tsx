@@ -85,7 +85,7 @@ export const DesktopEnvironmentScreen: React.FC = () => {
 import platform
 import os
 
-print("ShellSpace v0.5 Linux Workstation")
+print("ShellSpace v1.0 Linux Workstation")
 print("Host Arch:", platform.machine())
 print("Kernel:", platform.release())
 print("Active User:", os.environ.get("USER", "shellspace"))`);
@@ -338,7 +338,7 @@ print("Active User:", os.environ.get("USER", "shellspace"))`);
                       />
                       <div>
                         <h3 className="text-[17px] font-semibold">
-                          ShellSpace v0.5 Desktop Browser
+                          ShellSpace v1.0 Desktop Browser
                         </h3>
                         <p className="text-[12px] text-[#9CB0D1]">
                           Accelerated Linux browsing over X11 · Turnip / VirGL ready

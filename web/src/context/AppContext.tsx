@@ -137,7 +137,7 @@ const DEFAULT_PERSISTED: PersistedData = {
   dockPackages: ['com.android.chrome', 'com.google.android.apps.docs', 'com.github.android'],
   snapshots: [
     {
-      name: 'baseline-xfce4-v0.5',
+      name: 'baseline-xfce4-v1.0',
       created: Date.now() - 1000 * 60 * 60 * 24 * 2,
       sizeBytes: 384 * 1024 * 1024,
       distro: 'ubuntu',
@@ -303,7 +303,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [setupError, setSetupError] = useState<string | null>(null);
 
   const [terminalLines, setTerminalLines] = useState<string[]>([
-    'ShellSpace v0.5 Linux & VM Terminal',
+    'ShellSpace v1.0 Linux & VM Terminal',
     'Type "help" for commands (neofetch, apt list, apt show <pkg>, virsh list, qemu-system-aarch64 --version).',
     '',
   ]);
@@ -442,14 +442,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             { p: 0.28, status: `Fetching ${targetTemplate.name} rootfs...`, log: `[fetch] GET ${targetTemplate.imageUrl}\n[sha256] Verified digest ${targetTemplate.sha256Prefix}... OK\n` },
             { p: 0.52, status: 'Extracting Linux root filesystem...', log: '[tar] Extracting rootfs to /data/data/com.shellspace.desktop/files/rootfs\n[mount] Binding /proc, /sys, /dev, /dev/pts\n' },
             { p: 0.78, status: `Installing ${de.toUpperCase()} & QEMU/KVM runtime...`, log: `[apt] Installing ${de} xorg-server mesa-vulkan-drivers qemu-system-arm\n[apt] Configuring display session on DISPLAY=:0\n` },
-            { p: 1.0, status: 'Workstation ready', log: '[done] ShellSpace v0.5 workstation configured.\n' },
+            { p: 1.0, status: 'Workstation ready', log: '[done] ShellSpace v1.0 workstation configured.\n' },
           ]
         : [
             { p: 0.12, status: 'Initializing ARM64 Linux bootstrap...', log: '[bootstrap] Extracting ARM64 userspace into /data/data/com.shellspace.desktop/files/usr\n[net] Verifying package repository mirrors\n' },
             { p: 0.34, status: 'Syncing Ubuntu, X11, and TUR repositories...', log: '[apt] Hit:1 https://ports.ubuntu.com/ubuntu-ports noble InRelease\n[apt] Hit:2 https://packages.termux.dev/apt/termux-x11 x11 InRelease\n[apt] Reading package lists... Done\n' },
             { p: 0.64, status: `Installing ${de.toUpperCase()} & Mesa Turnip/Zink...`, log: `[pkg] Installing ${de} thunar qemu-system-aarch64 mesa-vulkan-icd-freedreno\n[pkg] Setting up desktop packages...\n` },
             { p: 0.88, status: 'Applying ShellSpace Dark Navy desktop profile...', log: '[profile] Writing desktop theme, panel layout, and panther wallpaper\n[bridge] Configuring Android App Bridge launchers\n' },
-            { p: 1.0, status: 'Workstation ready', log: '[done] ShellSpace v0.5 is ready to launch.\n' },
+            { p: 1.0, status: 'Workstation ready', log: '[done] ShellSpace v1.0 is ready to launch.\n' },
           ];
 
       for (const step of steps) {
@@ -597,7 +597,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         case 'help':
           nextLines.push(
             'Available commands:',
-            '  neofetch                     Display ShellSpace v0.5 system summary',
+            '  neofetch                     Display ShellSpace v1.0 system summary',
             '  uname -a                     Show Linux kernel and architecture',
             '  ls / pwd / cd / whoami       Navigate filesystem',
             '  apt list                     List installed Linux & VM packages',
@@ -611,7 +611,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           );
           break;
         case 'clear':
-          setTerminalLines(['ShellSpace v0.5 Linux & VM Terminal', 'Type "help" for available commands.', '']);
+          setTerminalLines(['ShellSpace v1.0 Linux & VM Terminal', 'Type "help" for available commands.', '']);
           return;
         case 'pwd':
           nextLines.push(isProotTerminal || activeVm ? '/root' : cwd);
@@ -691,7 +691,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           break;
         case 'neofetch':
           nextLines.push(
-            '      /\\___/\\    ShellSpace v0.5.0',
+            '      /\\___/\\    ShellSpace v1.0.0',
             '     ( o   o )   ----------------------------',
             `     (  =^=  )   OS:      ${activeVm ? `${activeVm.name} (${activeVm.arch})` : `${persisted.installedDistro || 'Ubuntu 24.04'} (aarch64)`}`,
             `      )     (    DE:      ${(persisted.installedDE || 'xfce4').toUpperCase()} · ${displayPresetLabel}`,
@@ -778,7 +778,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const clearTerminal = useCallback(() => {
-    setTerminalLines(['ShellSpace v0.5 Linux & VM Terminal', 'Type "help" for available commands.', '']);
+    setTerminalLines(['ShellSpace v1.0 Linux & VM Terminal', 'Type "help" for available commands.', '']);
   }, []);
 
   const interruptCommand = useCallback(() => {
@@ -1035,8 +1035,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsCheckingUpdate(true);
     await new Promise((r) => setTimeout(r, 550));
     setIsCheckingUpdate(false);
-    setUpdateCheckResult('ShellSpace v0.5.0 is up to date');
-    showToast('ShellSpace v0.5.0 is the latest release', 'success');
+    setUpdateCheckResult('ShellSpace v1.0.0 is up to date');
+    showToast('ShellSpace v1.0.0 is the latest release', 'success');
   }, [showToast]);
 
   const upgradablePackages = INITIAL_UPGRADABLE_PACKAGES.filter((p) =>
@@ -1064,7 +1064,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     displayPreset: persisted.displayPreset,
     displayPresetLabel,
     autoStartDesktop: persisted.autoStartDesktop,
-    appVersion: '0.5.0',
+    appVersion: '1.0.0',
     deviceInfo: {
       graphicsMode: persisted.hasRoot ? 'Mesa llvmpipe (chroot)' : 'Turnip / VirGL Vulkan',
       brand: 'ShellSpace',

@@ -115,7 +115,7 @@ export const WelcomeScreen: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-[#070d19]/90 via-transparent to-[#070d19]/20" />
           <div className="absolute right-6 bottom-6 left-6">
             <div className="text-[14px] font-semibold text-white">
-              ShellSpace v0.5 Desktop & VM Engine
+              ShellSpace v1.0 Desktop & VM Engine
             </div>
             <div className="mt-1 text-[12px] text-[#CBD5E1]">
               Dark Navy default · Material Android Native theme included

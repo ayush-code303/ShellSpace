@@ -101,6 +101,18 @@ done
 if [[ "${NO_DOCKER:-0}" != "1" ]] && ! command -v docker >/dev/null 2>&1; then
   NO_DOCKER=1
 fi
+# freedesktop.org answers curl with HTTP 418 (bot wall); Debian's orig tarball
+# is byte-identical and termux still checks TERMUX_PKG_SHA256.
+if [[ -f "$TP/packages/libwebrtc-audio-processing/build.sh" ]]; then
+  sed -i 's|https://www.freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-${TERMUX_PKG_VERSION}.tar.gz|https://deb.debian.org/debian/pool/main/w/webrtc-audio-processing/webrtc-audio-processing_${TERMUX_PKG_VERSION}.orig.tar.gz|' \
+    "$TP/packages/libwebrtc-audio-processing/build.sh"
+fi
+# Always return to TERMUX_PKG_SRCDIR after termux_setup_build_python.
+if [[ -f "$TP/packages/python/build.sh" ]]; then
+  sed -i 's|^\([[:space:]]*termux_setup_build_python\)$|\1; cd "$TERMUX_PKG_SRCDIR"|' \
+    "$TP/packages/python/build.sh"
+fi
+
 if [[ "${NO_DOCKER:-0}" == "1" ]]; then
   BUILDER=(./build-package.sh)
   # As root in a user namespace, tar cannot chown to upstream tarball uids (EINVAL).
@@ -117,22 +129,12 @@ if [[ "${NO_DOCKER:-0}" == "1" ]]; then
   # image's python matches TERMUX_PYTHON_VERSION, Debian's (3.13) does not.
   sed -i 's|lib/python\$(python -c .*)/site-packages/xcbgen|lib/python${TERMUX_PYTHON_VERSION}/site-packages/xcbgen|' \
     "$TP/packages/xcb-proto/build.sh"
-  # freedesktop.org answers curl with HTTP 418 (bot wall); Debian's orig tarball
-  # is byte-identical and termux still checks TERMUX_PKG_SHA256.
-  sed -i 's|https://www.freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-${TERMUX_PKG_VERSION}.tar.gz|https://deb.debian.org/debian/pool/main/w/webrtc-audio-processing/webrtc-audio-processing_${TERMUX_PKG_VERSION}.orig.tar.gz|' \
-    "$TP/packages/libwebrtc-audio-processing/build.sh"
-  # termux_setup_build_python cd's into the host-python cache dir on a cold cache
-  # and never returns, so python's `autoreconf -fi` ran there instead of in the
-  # target source (install-sh differed between cold and warm cache builds).
-  # Always return to the source dir so cold and warm builds are identical.
-  sed -i 's|^\([[:space:]]*termux_setup_build_python\)$|\1; cd "$TERMUX_PKG_SRCDIR"|' \
-    "$TP/packages/python/build.sh"
   echo "[*] NO_DOCKER=1 — building on host (NDK=${NDK:-<termux default>})" | tee -a "$LOG"
 else
   BUILDER=(./scripts/run-docker.sh ./build-package.sh)
 fi
 
-export TERMUX_DOCKER_RUN_EXTRA_ARGS="${TERMUX_DOCKER_RUN_EXTRA_ARGS:---network host --cpus 10 --memory 10g}"
+export TERMUX_DOCKER_RUN_EXTRA_ARGS="${TERMUX_DOCKER_RUN_EXTRA_ARGS:---network host}"
 echo "[*] TERMUX_DOCKER_RUN_EXTRA_ARGS=$TERMUX_DOCKER_RUN_EXTRA_ARGS" | tee -a "$LOG"
 
 # Default output under termux-packages (docker-writable). Deps always land here.

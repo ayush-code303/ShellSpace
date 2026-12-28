@@ -28,18 +28,21 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images /usr/local/lib/android/sdk/ndk || true
           df -h
 
-      - name: Install lightweight host tools for loader.apk & guest helpers
+      - name: Install host tools, build-tools 36.0.0 & NDK r29
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             openjdk-17-jdk-headless gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "ndk;29.0.14206865"
+          chmod -R a+rX "$ANDROID_HOME/ndk/29.0.14206865"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
       - name: Build custom-prefix Termux packages for com.shellspace.desktop (Docker)
         env:
           TERMUX_DOCKER_RUN_EXTRA_ARGS: "--network host"
         run: |
+          export TERMUX_DOCKER_RUN_EXTRA_ARGS="--network host -v ${NDK_HOME}:/home/builder/lib/android-ndk-r29:ro"
           chmod +x scripts/*.sh scripts/*.py
           ./scripts/build_packages_for_appid.sh \
             com.shellspace.desktop --list termux-lib-ssot

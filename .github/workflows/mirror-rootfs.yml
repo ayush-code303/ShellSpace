@@ -1,0 +1,38 @@
+name: Mirror Verified Rootfs & Desktop Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_base_url:
+        description: "Source release base URL hosting the 12 pinned rootfs archives"
+        required: true
+        default: "https://github.com/zenithblue-oss/fluxlinux/releases/download/rootfs"
+      source_assets_url:
+        description: "Optional source release base URL hosting desktop theme assets"
+        required: false
+        default: "https://github.com/zenithblue-oss/fluxlinux/releases/download/debian-v1"
+
+permissions:
+  contents: write
+
+jobs:
+  mirror-rootfs:
+    name: Verify SHA-256 & Mirror Rootfs + Desktop Assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify rootfs SHA-256 pins in repo
+        run: bash scripts/verify_rootfs_shas.sh
+
+      - name: Download, verify SHA-256, and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x scripts/mirror_rootfs_release.sh
+          bash scripts/mirror_rootfs_release.sh \
+            "${{ inputs.source_base_url }}" \
+            "${{ github.repository }}" \
+            "${{ inputs.source_assets_url }}"

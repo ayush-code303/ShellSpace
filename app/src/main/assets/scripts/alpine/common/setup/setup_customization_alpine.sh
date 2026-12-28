@@ -57,7 +57,7 @@ export LANG="${LANG:-C.UTF-8}"
 export LC_ALL="${LC_ALL:-C.UTF-8}"
 
 ASSET_REPO="ayush-code303/ShellSpace"
-ASSET_TAG="debian-v1"
+ASSET_TAG="desktop-assets-v1"
 BASE_URL="https://github.com/$ASSET_REPO/releases/download/$ASSET_TAG"
 SHELLSPACE_ASSET_DIR="${SHELLSPACE_ASSET_DIR:-/tmp/shellspace_xfce_assets}"
 

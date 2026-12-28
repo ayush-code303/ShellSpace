@@ -53,7 +53,7 @@ update-locale LANG=en_US.UTF-8
 
 # 2. Deploy Assets (From GitHub Release debian-v1)
 ASSET_REPO="ayush-code303/ShellSpace"
-ASSET_TAG="debian-v1"
+ASSET_TAG="desktop-assets-v1"
 BASE_URL="https://github.com/$ASSET_REPO/releases/download/$ASSET_TAG"
 
 # Local asset dirs (host stages into shared /tmp for proot; optional offline paths)

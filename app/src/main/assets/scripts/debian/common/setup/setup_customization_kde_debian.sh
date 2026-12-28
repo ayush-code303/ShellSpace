@@ -54,7 +54,7 @@ apt install -y qt5ct qt5-style-plugins systemsettings plasma-discover kinfocente
 
 # 2. Deploy Assets (From GitHub Release debian-v1)
 ASSET_REPO="ayush-code303/ShellSpace"
-ASSET_TAG="debian-v1"
+ASSET_TAG="desktop-assets-v1"
 BASE_URL="https://github.com/$ASSET_REPO/releases/download/$ASSET_TAG"
 
 echo "ShellSpace: Downloading assets from $BASE_URL..."

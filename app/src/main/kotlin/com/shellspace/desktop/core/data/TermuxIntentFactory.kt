@@ -299,7 +299,7 @@ object TermuxIntentFactory {
         
         // Generate a random ID for the EOF marker to avoid collisions
         val eofMarker = "EOF_SHELLSPACE_INSTALL_${System.currentTimeMillis()}"
-        val targetPath = if (isChroot) "/data/local/tmp/flux_full_install.sh" else "$TERMUX_HOME_DIR/flux_full_install.sh"
+        val targetPath = if (isChroot) "/data/local/tmp/shellspace_full_install.sh" else "$TERMUX_HOME_DIR/shellspace_full_install.sh"
         val runnerCmd = if (isChroot) "sh" else "bash"
         
         // Command to decode: echo "..." | base64 -d | gunzip > script.sh
@@ -572,10 +572,10 @@ object TermuxIntentFactory {
         // We use /data/local/tmp as it is writable by shell and accessible by root.
         val command = """
             su -c '
-            echo "$scriptB64" | base64 -d > /data/local/tmp/flux_root_task.sh
-            chmod +x /data/local/tmp/flux_root_task.sh
-            sh /data/local/tmp/flux_root_task.sh
-            rm -f /data/local/tmp/flux_root_task.sh
+            echo "$scriptB64" | base64 -d > /data/local/tmp/shellspace_root_task.sh
+            chmod +x /data/local/tmp/shellspace_root_task.sh
+            sh /data/local/tmp/shellspace_root_task.sh
+            rm -f /data/local/tmp/shellspace_root_task.sh
             '
         """.trimIndent().replace("\n", " ")
         

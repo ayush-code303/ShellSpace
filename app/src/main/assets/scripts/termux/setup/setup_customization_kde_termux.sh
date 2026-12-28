@@ -48,7 +48,7 @@ echo " [✅] Icon theme step complete"
 # ── Step 2: Wallpaper ─────────────────────────────────────
 echo ""
 echo "===== Setting Up Wallpaper ====="
-WALLPAPER_PATH="$HOME/.shellspace/wallpapers/flux_dark.jpg"
+WALLPAPER_PATH="$HOME/.shellspace/wallpapers/shellspace_dark.jpg"
 if [ ! -f "$WALLPAPER_PATH" ]; then
     echo " Downloading wallpaper..."
     curl -fsSL \

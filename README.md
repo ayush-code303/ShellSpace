@@ -10,8 +10,8 @@
   <a href="https://github.com/ayush-code303/ShellSpace/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ayush-code303/ShellSpace/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status">
   </a>
-  <a href="https://github.com/ayush-code303/ShellSpace/releases/tag/v1.0.0">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-60A5FA?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0">
+  <a href="https://github.com/ayush-code303/ShellSpace/releases/tag/v1.0.1">
+    <img src="https://img.shields.io/badge/Release-v1.0.1-60A5FA?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.1">
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-GPL--3.0-22C55E?style=for-the-badge&logo=gnu&logoColor=white" alt="GPL-3.0 License">

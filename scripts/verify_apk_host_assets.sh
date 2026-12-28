@@ -49,4 +49,13 @@ else
   fail=1
 fi
 
+for so in libsoxr.so libandroid-execinfo.so libFLAC.so libmp3lame.so; do
+  if [ "$(unzip -l "$APK" | grep -c " assets/pulse-runtime/$so$")" -gt 0 ]; then
+    echo "  [OK] assets/pulse-runtime/$so"
+  else
+    echo "  [MISSING] assets/pulse-runtime/$so"
+    fail=1
+  fi
+done
+
 [ "$fail" -eq 0 ] && echo "PASS" || { echo "FAIL"; exit 1; }

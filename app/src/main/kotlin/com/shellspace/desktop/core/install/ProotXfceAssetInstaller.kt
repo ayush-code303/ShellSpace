@@ -265,7 +265,7 @@ object ProotXfceAssetInstaller {
     ): Boolean {
         val app = ctx.applicationContext
         val sel = selectionFor(theme)
-        val cache = File(app.cacheDir, "flux_chroot_assets").also { it.mkdirs() }
+        val cache = File(app.cacheDir, "shellspace_chroot_assets").also { it.mkdirs() }
         val assets = listOf(
             sel.themeAsset to File(sel.themeAsset).name,
             ICON_ASSET to ICON_FILE,

@@ -49,9 +49,12 @@ lib_root="$BOOTSTRAP_SRC/root/data/data/$APP_ID/files/usr/lib"
 for so in libsoxr.so libsoxr-lsr.so libandroid-execinfo.so libFLAC.so libmp3lame.so; do
   if [ -e "$lib_root/$so" ]; then
     cp -fL "$lib_root/$so" "$OUT_ASSETS/pulse-runtime/$so"
+  elif tar -tf "$BOOTSTRAP_SRC/bootstrap.tar" "usr/lib/$so" >/dev/null 2>&1; then
+    tar -xOf "$BOOTSTRAP_SRC/bootstrap.tar" "usr/lib/$so" > "$OUT_ASSETS/pulse-runtime/$so"
   fi
 done
 
 echo "=== staged host assets for $APP_ID ==="
 echo "  app/src/main/assets/bootstrap.tar  $(du -h "$OUT_ASSETS/bootstrap.tar" | awk '{print $1}')  sha256=$(sha256_of "$OUT_ASSETS/bootstrap.tar")"
+echo "  app/src/main/assets/pulse-runtime/ $(ls "$OUT_ASSETS/pulse-runtime" 2>/dev/null | tr '\n' ' ')"
 echo "  app/src/main/jniLibs/arm64-v8a/    $(ls "$OUT_JNI/arm64-v8a" | tr '\n' ' ')"

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.1 — 2026-12-28
+
+### Fixed
+- Removed the stale "Upgrading from ShellSpace 1.x?" dialog in `MainActivity.kt` that erroneously appeared on fresh installs when Termux was installed on the device.
+- Updated `scripts/package_host_assets.sh` to extract PulseAudio runtime overlay libraries (`libsoxr.so`, `libandroid-execinfo.so`, `libFLAC.so`, `libmp3lame.so`) directly from `bootstrap.tar` during CI APK builds, and added a strict gate in `scripts/verify_apk_host_assets.sh`.
+- Updated onboarding `ConsentPage` copy to accurately reflect ShellSpace's bundled host runtime and on-demand SHA-256-verified distro rootfs archives (`3–126 MiB`).
+- Cleaned up the final four legacy temp/cache identifiers (`flux_dark.jpg`, `flux_full_install.sh`, `flux_root_task.sh`, `flux_chroot_assets`).
+
 ## v1.0.0 — 2026-12-28
 
 ### Added

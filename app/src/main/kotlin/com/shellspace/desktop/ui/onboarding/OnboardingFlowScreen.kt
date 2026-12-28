@@ -489,7 +489,7 @@ private fun ConsentPage(onBack: () -> Unit, onNext: () -> Unit) {
                         }
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            text = "F-Droid & Package Notice",
+                            text = "Linux System Images Notice",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = colors.onSurface
@@ -499,7 +499,7 @@ private fun ConsentPage(onBack: () -> Unit, onNext: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
 
                     Text(
-                        text = "The F-Droid APK is intentionally lightweight and does not bundle large Linux OS archives. To provide a complete Linux environment, ShellSpace downloads the required system components directly from GitHub Releases upon continuation:",
+                        text = "The ShellSpace APK already bundles the embedded host runtime. To keep downloads modular, each Linux distribution rootfs archive is downloaded on demand from GitHub Releases and verified with SHA-256:",
                         color = colors.onSurface.copy(alpha = 0.75f),
                         fontSize = 13.5.sp,
                         lineHeight = 19.sp
@@ -513,13 +513,13 @@ private fun ConsentPage(onBack: () -> Unit, onNext: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         DownloadItemBadge(
-                            title = "Host Prefix",
-                            size = "~124 MiB",
+                            title = "Host Runtime",
+                            size = "Bundled",
                             modifier = Modifier.weight(1f)
                         )
                         DownloadItemBadge(
                             title = "Distro Rootfs",
-                            size = "~80-150 MiB",
+                            size = "3–126 MiB",
                             modifier = Modifier.weight(1f)
                         )
                     }

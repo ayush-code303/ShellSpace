@@ -10,7 +10,7 @@
   <a href="https://github.com/ayush-code303/ShellSpace/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/ayush-code303/ShellSpace/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status">
   </a>
-  <a href="https://github.com/ayush-code303/ShellSpace/releases">
+  <a href="https://github.com/ayush-code303/ShellSpace/releases/tag/v1.0.0">
     <img src="https://img.shields.io/badge/Release-v1.0.0-60A5FA?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0">
   </a>
   <a href="LICENSE">
@@ -172,9 +172,10 @@ ShellSpace includes four automated GitHub Actions workflows:
 | Workflow | Trigger | Purpose |
 |---|---|---|
 | [`ci.yml`](.github/workflows/ci.yml) | Push / PR to `main` | Checks all shell scripts (`bash -n`), Python scripts (`py_compile`), 12 rootfs SHA-256 pins, Web Companion `tsc` + Vite build, and Android JVM unit tests |
-| [`build-bootstrap.yml`](.github/workflows/build-bootstrap.yml) | Manual / `native/**` | Compiles custom-prefix `com.shellspace.desktop` Termux host packages from source using Android NDK r29 |
+| [`build-bootstrap.yml`](.github/workflows/build-bootstrap.yml) | Manual | Compiles custom-prefix `com.shellspace.desktop` Termux host packages from source using Termux's Docker builder + NDK r29 |
 | [`build-apk.yml`](.github/workflows/build-apk.yml) | Manual / `v*` tag | Fetches pinned X11 deps, stages verified `com.shellspace.desktop` bootstrap, builds &amp; signs `ShellSpace-vX.Y.Z-arm64-v8a.apk`, verifies host assets, and publishes to Releases |
 | [`deploy-web.yml`](.github/workflows/deploy-web.yml) | Push to `web/**` | Builds and deploys the Web Companion dashboard to GitHub Pages |
+| [`mirror-rootfs.yml`](.github/workflows/mirror-rootfs.yml) | Manual | Verifies SHA-256 and mirrors the 12 rootfs archives + `desktop-assets-v1` packs to Releases |
 
 ### Quick Local Checks
 

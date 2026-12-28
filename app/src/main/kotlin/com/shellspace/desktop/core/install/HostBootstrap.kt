@@ -21,7 +21,7 @@ object HostBootstrap {
      */
     val SHELLSPACE = PinnedReleaseArchive(
         fileName = "bootstrap_com.shellspace.desktop.tar",
-        sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+        sha256 = "478b5eeec6dcf9062cfa68ce72023becfea6c99e265a9bf55253cb89cacdea73",
         url = "$RELEASE_BASE/bootstrap_com.shellspace.desktop.tar",
         minBytes = 50L * 1024L * 1024L
     )

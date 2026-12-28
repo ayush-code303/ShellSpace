@@ -1,0 +1,35 @@
+# Gradle / Android build outputs
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+*/build/
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+keystore.properties
+
+# Generated host bootstrap & staged binaries (built per applicationId)
+native/output/
+native/bootstrap/
+app/src/main/assets/bootstrap.tar
+app/src/main/assets/pulse-runtime/
+app/src/main/jniLibs/
+dist-bootstrap/
+
+# Web companion build artifacts
+web/node_modules/
+web/dist/
+web/*.local
+
+# Logs & scratch
+*.log
+SHA256SUMS-*.txt

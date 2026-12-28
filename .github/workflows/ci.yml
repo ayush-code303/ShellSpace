@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  scripts-and-hygiene:
+    name: Shell, Python & Pin Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required legal and governance files
+        run: |
+          for f in LICENSE NOTICE.md THIRD_PARTY_NOTICES.md COMPLIANCE.md README.md; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+
+      - name: Check bash syntax across all shell scripts
+        run: |
+          fail=0
+          while IFS= read -r script; do
+            if ! bash -n "$script"; then
+              echo "Syntax error in $script"
+              fail=1
+            fi
+          done < <(find scripts app/src/main/assets/scripts -name '*.sh' -type f | sort)
+          exit "$fail"
+
+      - name: Check Python syntax across helper scripts
+        run: python3 -m py_compile scripts/*.py
+
+      - name: Cross-check 12 distro rootfs SHA-256 pins
+        run: bash scripts/verify_rootfs_shas.sh
+
+  web:
+    name: Web Companion Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run lint
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload web dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shellspace-web-dist
+          path: web/dist
+
+  android-unit-tests:
+    name: Android Kotlin Compile & JVM Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK 36 & Build-Tools 36.0.0
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run JVM unit tests (no native bootstrap required)
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest -PskipBootstrapCheck=true --stacktrace
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/

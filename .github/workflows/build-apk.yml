@@ -1,0 +1,139 @@
+name: Build & Release Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+      publish_release:
+        description: "Attach APK and checksums to GitHub Release"
+        type: boolean
+        default: true
+      bootstrap_run_id:
+        description: "Optional build-bootstrap workflow run ID (defaults to 'rootfs' release tag)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build-apk:
+    name: Build ShellSpace APK (arm64-v8a)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned X11 native dependencies (16 repos)
+        run: bash scripts/setup_native_deps.sh --x11
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK & NDK r29
+        uses: android-actions/setup-android@v3
+
+      - name: Install native build dependencies & SDK 36 / NDK r29
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3 bison patch gcc-aarch64-linux-gnu libc6-dev-arm64-cross unzip
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version & tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ inputs.release_tag }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch verified host bootstrap for com.shellspace.desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p native/bootstrap/com.shellspace.desktop dist-bootstrap
+          if [ -n "${{ inputs.bootstrap_run_id }}" ]; then
+            gh run download "${{ inputs.bootstrap_run_id }}" -n bootstrap-com.shellspace.desktop -D dist-bootstrap
+          else
+            gh release download rootfs \
+              -p "bootstrap_com.shellspace.desktop.tar" \
+              -p "jniLibs_com.shellspace.desktop.tar" \
+              -D dist-bootstrap
+          fi
+          cp dist-bootstrap/bootstrap_com.shellspace.desktop.tar native/bootstrap/com.shellspace.desktop/bootstrap.tar
+          tar -xf dist-bootstrap/jniLibs_com.shellspace.desktop.tar -C native/bootstrap/com.shellspace.desktop/
+
+      - name: Build loader.apk & guest helpers
+        run: |
+          chmod +x gradlew scripts/*.sh
+          NDK="$NDK_HOME" ./scripts/build_loader_apk.sh
+          NDK="$NDK_HOME" ./scripts/build_guest_helpers.sh
+
+      - name: Build & sign ShellSpace APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_APK="ShellSpace-${TAG}-arm64-v8a.apk"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            cat > keystore.properties <<EOF
+          storeFile=release.keystore
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+            ./gradlew :app:assembleRelease --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk "$OUT_APK"
+          else
+            echo "::warning::No release keystore secrets configured — building debug-signed APK"
+            ./gradlew :app:assembleDebug --stacktrace
+            cp app/build/outputs/apk/debug/app-debug.apk "$OUT_APK"
+          fi
+          bash scripts/verify_apk_host_assets.sh "$OUT_APK"
+          sha256sum "$OUT_APK" > "SHA256SUMS-${TAG}.txt"
+          ls -lh "$OUT_APK" "SHA256SUMS-${TAG}.txt"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShellSpace-${{ steps.meta.outputs.tag }}-apk
+          path: |
+            ShellSpace-${{ steps.meta.outputs.tag }}-arm64-v8a.apk
+            SHA256SUMS-${{ steps.meta.outputs.tag }}.txt
+
+      - name: Publish to GitHub Release
+        if: github.event_name == 'push' || inputs.publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          OUT_APK="ShellSpace-${TAG}-arm64-v8a.apk"
+          SUMS="SHA256SUMS-${TAG}.txt"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT_APK" "$SUMS" --clobber
+          else
+            gh release create "$TAG" "$OUT_APK" "$SUMS" \
+              --title "ShellSpace ${TAG}" \
+              --generate-notes
+          fi

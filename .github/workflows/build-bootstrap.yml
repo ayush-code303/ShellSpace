@@ -1,0 +1,103 @@
+name: Build Host Bootstrap (com.shellspace.desktop)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish bootstrap_com.shellspace.desktop.tar to GitHub release tag 'rootfs'"
+        type: boolean
+        default: false
+  push:
+    branches: ["main"]
+    paths:
+      - "native/**"
+      - "scripts/build_packages_for_appid.sh"
+      - "scripts/assemble_bootstrap.py"
+      - "scripts/build_loader_apk.sh"
+      - "scripts/build_guest_helpers.sh"
+
+permissions:
+  contents: write
+
+jobs:
+  build-bootstrap:
+    name: Build Termux Host Bootstrap (aarch64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned termux-packages source tree
+        run: bash scripts/setup_native_deps.sh --bootstrap
+
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images || true
+          df -h
+
+      - name: Install native cross-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            openjdk-17-jdk-headless pandoc gtk-doc-tools clang lld autoconf-archive \
+            gobject-introspection bash-static libssl-dev zlib1g-dev libffi-dev \
+            libbz2-dev liblzma-dev libsqlite3-dev libreadline-dev autoconf autogen \
+            automake autopoint bison bzip2 curl ed file flex fuse-overlayfs g++ gawk \
+            gettext git gperf groff help2man intltool jq libglib2.0-dev libltdl-dev \
+            libtool-bin lzip m4 make patch pkg-config python-is-python3 python3 \
+            python3-setuptools rsync tcl texinfo unzip xutils-dev xz-utils zip zstd \
+            gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+          sudo mkdir -p /data/data/com.shellspace.desktop/files/usr
+          sudo chown -R "$USER:$USER" /data
+
+      - name: Setup Android SDK & NDK r29
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK r29 & build-tools
+        run: |
+          yes | sdkmanager "ndk;29.0.14206865" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Build custom-prefix Termux packages for com.shellspace.desktop
+        run: |
+          chmod +x scripts/*.sh scripts/*.py
+          NDK="$NDK_HOME" NO_DOCKER=1 ./scripts/build_packages_for_appid.sh \
+            com.shellspace.desktop --list termux-lib-ssot
+
+      - name: Build loader.apk and guest helpers
+        run: |
+          NDK="$NDK_HOME" ./scripts/build_loader_apk.sh
+          NDK="$NDK_HOME" ./scripts/build_guest_helpers.sh
+
+      - name: Assemble and verify bootstrap.tar + jniLibs
+        run: |
+          python3 scripts/assemble_bootstrap.py \
+            --package-name com.shellspace.desktop \
+            --list native/package-lists/termux-lib-ssot.txt \
+            --mode full
+          ./scripts/verify_bootstrap.sh com.shellspace.desktop
+          mkdir -p dist-bootstrap
+          cp native/bootstrap/com.shellspace.desktop/bootstrap.tar dist-bootstrap/bootstrap_com.shellspace.desktop.tar
+          tar -C native/bootstrap/com.shellspace.desktop -cf dist-bootstrap/jniLibs_com.shellspace.desktop.tar jniLibs
+          (cd dist-bootstrap && sha256sum *.tar > SHA256SUMS-bootstrap.txt)
+          cat dist-bootstrap/SHA256SUMS-bootstrap.txt
+
+      - name: Upload bootstrap artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-com.shellspace.desktop
+          path: dist-bootstrap/
+          retention-days: 90
+
+      - name: Publish to 'rootfs' GitHub release (optional)
+        if: inputs.publish_release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view rootfs >/dev/null 2>&1; then
+            gh release create rootfs \
+              --title "ShellSpace Host Bootstrap & Rootfs Archives" \
+              --notes "Pinned bootstrap & Linux rootfs archives verified by SHA-256."
+          fi
+          gh release upload rootfs dist-bootstrap/* --clobber

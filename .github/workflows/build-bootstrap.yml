@@ -28,21 +28,23 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images /usr/local/lib/android/sdk/ndk || true
           df -h
 
-      - name: Install host tools, build-tools 36.0.0 & NDK r29
+      - name: Install host tools, SDK 33 / Build-Tools 30.0.3 & 36.0.0 & NDK r29
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             openjdk-17-jdk-headless gcc-aarch64-linux-gnu libc6-dev-arm64-cross
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "ndk;29.0.14206865"
-          chmod -R a+rX "$ANDROID_HOME/ndk/29.0.14206865"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-33" \
+            "build-tools;30.0.3" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865"
+          sudo chmod -R a+rX "$ANDROID_HOME/ndk/29.0.14206865" "$ANDROID_HOME/platforms/android-33" "$ANDROID_HOME/build-tools/30.0.3"
           echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
       - name: Build custom-prefix Termux packages for com.shellspace.desktop (Docker)
-        env:
-          TERMUX_DOCKER_RUN_EXTRA_ARGS: "--network host"
         run: |
-          export TERMUX_DOCKER_RUN_EXTRA_ARGS="--network host -v ${NDK_HOME}:/home/builder/lib/android-ndk-r29:ro"
+          export TERMUX_DOCKER_RUN_EXTRA_ARGS="--network host -v ${NDK_HOME}:/home/builder/lib/android-ndk-r29:ro -v ${ANDROID_HOME}:/home/builder/lib/android-sdk-9123335:ro"
           chmod +x scripts/*.sh scripts/*.py
           ./scripts/build_packages_for_appid.sh \
             com.shellspace.desktop --list termux-lib-ssot

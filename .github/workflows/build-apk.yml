@@ -41,14 +41,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK & NDK r29
-        uses: android-actions/setup-android@v3
-
       - name: Install native build dependencies & SDK 36 / NDK r29
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3 bison patch gcc-aarch64-linux-gnu libc6-dev-arm64-cross unzip
-          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
           echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
       - name: Setup Gradle

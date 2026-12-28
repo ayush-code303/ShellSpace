@@ -7,14 +7,6 @@ on:
         description: "Publish bootstrap_com.shellspace.desktop.tar to GitHub release tag 'rootfs'"
         type: boolean
         default: false
-  push:
-    branches: ["main"]
-    paths:
-      - "native/**"
-      - "scripts/build_packages_for_appid.sh"
-      - "scripts/assemble_bootstrap.py"
-      - "scripts/build_loader_apk.sh"
-      - "scripts/build_guest_helpers.sh"
 
 permissions:
   contents: write
@@ -51,12 +43,10 @@ jobs:
           sudo mkdir -p /data/data/com.shellspace.desktop/files/usr
           sudo chown -R "$USER:$USER" /data
 
-      - name: Setup Android SDK & NDK r29
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK r29 & build-tools
+      - name: Install Android NDK r29 & build-tools
         run: |
-          yes | sdkmanager "ndk;29.0.14206865" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "platforms;android-36" "build-tools;36.0.0"
           echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
       - name: Build custom-prefix Termux packages for com.shellspace.desktop

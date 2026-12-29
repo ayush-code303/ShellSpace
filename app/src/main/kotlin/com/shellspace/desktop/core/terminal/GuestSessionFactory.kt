@@ -158,7 +158,7 @@ object GuestSessionFactory {
         }
         if (!SessionRegistry.hasFreeTab()) return false
         // Root required: customization / feature setup scripts call apt & chown.
-        // Interactive shells stay flux via openSession(sessionUserForType).
+        // Interactive shells stay shellspace via openSession(sessionUserForType).
         val user = "root"
         val (args, envMap) = LinuxCommandBuilder.build(
             ctx, guestPayload, user = user, method = method, distroId = distro.id

@@ -44,11 +44,11 @@ import androidx.compose.ui.unit.sp
 import com.shellspace.desktop.core.data.Distro
 import com.shellspace.desktop.ui.theme.ShellSpaceAccentCyan
 
-private val CardShape = RoundedCornerShape(14.dp)
-private val MethodProot = Color(0xFF00B8D4)
-private val MethodChroot = Color(0xFFE040FB)
-private val StatusRunning = Color(0xFF4CAF50)
-private val StatusStarting = Color(0xFFFFA000)
+private val CardShape = RoundedCornerShape(18.dp)
+private val MethodProot = Color(0xFF38BDF8)
+private val MethodChroot = Color(0xFFA78BFA)
+private val StatusRunning = Color(0xFF34D399)
+private val StatusStarting = Color(0xFFFBBF24)
 
 fun Distro.isChrootCard(): Boolean =
     id.contains("chroot", ignoreCase = true) || (chrootSupported && !prootSupported)
@@ -83,10 +83,17 @@ fun DistroCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
             .clip(CardShape)
-            .background(colors.surface.copy(alpha = 0.72f))
-            .border(BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)), CardShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.surface.copy(alpha = 0.88f),
+                        Color(0xFF0A1120).copy(alpha = 0.92f)
+                    )
+                )
+            )
+            .border(BorderStroke(1.dp, methodColor.copy(alpha = 0.22f)), CardShape)
     ) {
         Box(
             modifier = Modifier
@@ -97,14 +104,21 @@ fun DistroCard(
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .fillMaxHeight()
-                    .width(3.dp)
-                    .background(methodColor)
+                    .width(3.5.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                methodColor,
+                                methodColor.copy(alpha = 0.35f)
+                            )
+                        )
+                    )
             )
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 15.dp, end = 12.dp, top = 10.dp, bottom = 10.dp)
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                     if (distro.iconRes != null) {
@@ -112,8 +126,8 @@ fun DistroCard(
                             painter = androidx.compose.ui.res.painterResource(id = distro.iconRes),
                             contentDescription = "${distro.name} logo",
                             modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
                         )
                     } else {
                         Box(

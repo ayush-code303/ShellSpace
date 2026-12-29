@@ -20,7 +20,7 @@ fi
 # setup_arch_family.sh — Arch Linux ARM (pacman, glibc).
 # Never rewrite mirrors to Manjaro arm-stable or x86_64 Arch.
 # Keep ALARM: Server = http://mirror.archlinuxarm.org/$arch/$repo
-# HoldPkg stays pacman glibc. User alarm occupies uid 1000 — rename to flux.
+# HoldPkg stays pacman glibc. User alarm occupies uid 1000 — rename to shellspace.
 
 DISTRO_NAME="${1:-archlinux}"
 echo "ShellSpace: Configuring ${DISTRO_NAME} (Arch Family)..."
@@ -47,7 +47,7 @@ _ss_comment_matching() {
     _cf="$1"
     _px="$2"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
             "${_px}"*) printf '#%s\n' "$_ln" ;;
@@ -61,7 +61,7 @@ _ss_replace_matching() {
     _px="$2"
     _nw="$3"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     _hit=0
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
@@ -80,7 +80,7 @@ _ss_delete_matching() {
     _cf="$1"
     _px="$2"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
             "${_px}"*) ;;
@@ -183,16 +183,16 @@ _ss_ensure_dbus
 # User alarm occupies uid 1000. Prefer rename so home/files stay.
 if id alarm >/dev/null 2>&1 && ! id shellspace >/dev/null 2>&1; then
     _ss_log "Renaming alarm → shellspace (uid 1000)"
-    usermod -l flux -d /home/shellspace -m alarm 2>/dev/null \
+    usermod -l shellspace -d /home/shellspace -m alarm 2>/dev/null \
         || { userdel -r alarm 2>/dev/null || true; }
 fi
-# Chroot can leave both (usermod -l no-op + useradd flux=1001). One uid 1000.
+# Chroot can leave both (usermod -l no-op + useradd shellspace=1001). One uid 1000.
 if id alarm >/dev/null 2>&1 && id shellspace >/dev/null 2>&1; then
-    _ss_log "Removing leftover alarm (flux already exists)"
+    _ss_log "Removing leftover alarm (shellspace already exists)"
     userdel -r alarm 2>/dev/null || userdel alarm 2>/dev/null || true
 fi
 if id shellspace >/dev/null 2>&1 && ! id -u 1000 >/dev/null 2>&1; then
-    usermod -u 1000 -d /home/shellspace flux 2>/dev/null || true
+    usermod -u 1000 -d /home/shellspace shellspace 2>/dev/null || true
 fi
 
 _ss_require_startxfce4

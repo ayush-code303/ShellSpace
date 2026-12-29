@@ -17,7 +17,7 @@ class ChrootCommandBuilderTest {
     }
 
     @Test
-    fun interactiveFlux_loginZsh() {
+    fun interactiveUser_loginZsh() {
         val inner = ChrootCommandBuilder.buildRootInner("exec zsh", user = "shellspace")
         assertEquals("exec sh $helper login --user shellspace --shell zsh", inner)
     }
@@ -39,7 +39,7 @@ class ChrootCommandBuilderTest {
     }
 
     @Test
-    fun interactiveFlux_loginBash() {
+    fun interactiveUser_loginBash() {
         val inner = ChrootCommandBuilder.buildRootInner(
             "exec zsh",
             user = "shellspace",
@@ -146,10 +146,10 @@ class ChrootCommandBuilderTest {
         val env = ChrootCommandBuilder.buildEnv(user = "root")
         assertEquals("/root", env["HOME"])
         assertEquals("/system/bin:/system/xbin:/sbin:" + System.getenv("PATH").orEmpty(), env["PATH"])
-        val fluxEnv = ChrootCommandBuilder.buildEnv(user = "shellspace")
-        assertEquals("/home/shellspace", fluxEnv["HOME"])
-        assertEquals("tcp:127.0.0.1", fluxEnv["PULSE_SERVER"])
-        assertEquals(ChrootPaths.CHROOT_PATH, fluxEnv["SHELLSPACE_CHROOT"])
+        val userEnv = ChrootCommandBuilder.buildEnv(user = "shellspace")
+        assertEquals("/home/shellspace", userEnv["HOME"])
+        assertEquals("tcp:127.0.0.1", userEnv["PULSE_SERVER"])
+        assertEquals(ChrootPaths.CHROOT_PATH, userEnv["SHELLSPACE_CHROOT"])
     }
 
     @Test

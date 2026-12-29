@@ -391,7 +391,7 @@ else
     _ss_safe_rm_tree "$POKEMON_TEMP"
 fi
 
-# Configure .zshrc (always write Flux defensive profile — matches Debian)
+# Configure .zshrc (always write ShellSpace defensive profile — matches Debian)
 echo "ShellSpace: Configuring .zshrc..."
 ZSHRC="$USER_HOME/.zshrc"
 echo "ShellSpace: Writing optimized .zshrc..."

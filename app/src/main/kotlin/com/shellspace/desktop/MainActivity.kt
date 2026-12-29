@@ -12,8 +12,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Settings
@@ -787,59 +789,108 @@ class MainActivity : ComponentActivity() {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_logo),
-                                    contentDescription = "Logo",
-                                    modifier = Modifier.size(32.dp)
+                                    contentDescription = "ShellSpace Logo",
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(
+                                            1.dp,
+                                            Color(0xFF60A5FA).copy(alpha = 0.45f),
+                                            RoundedCornerShape(10.dp)
+                                        )
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "ShellSpace",
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (!displayLive && com.shellspace.desktop.core.terminal.TerminalLauncher.isBootstrapExtracted(LocalContext.current)) {
-                                   Text(
-                                       text = "Host: embedded",
-                                       style = MaterialTheme.typography.labelSmall,
-                                       color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-                                       modifier = Modifier.padding(end = 4.dp)
-                                   )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = "ShellSpace",
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        letterSpacing = 0.2.sp
+                                    )
+                                    Text(
+                                        text = "ARM64 WORKSTATION",
+                                        color = Color(0xFF60A5FA).copy(alpha = 0.85f),
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        letterSpacing = 1.sp
+                                    )
                                 }
+                            }
 
-                                IconButton(onClick = onOpenDisplay) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                IconButton(
+                                    onClick = onOpenDisplay,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFF0F172A).copy(alpha = 0.82f))
+                                        .border(
+                                            1.dp,
+                                            if (displayLive) Color(0xFF34D399).copy(alpha = 0.55f)
+                                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Default.DesktopWindows,
                                             contentDescription = if (displayLive) "Open X11 display — desktop running" else "Open X11 display",
-                                            tint = MaterialTheme.colorScheme.onBackground
+                                            tint = if (displayLive) Color(0xFF34D399) else MaterialTheme.colorScheme.onBackground,
+                                            modifier = Modifier.size(19.dp)
                                         )
                                         if (displayLive) {
                                             Box(
                                                 modifier = Modifier
-                                                    .size(8.dp)
+                                                    .size(7.dp)
                                                     .align(Alignment.TopEnd)
                                                     .clip(CircleShape)
-                                                    .background(Color(0xFF69F0AE))
+                                                    .background(Color(0xFF34D399))
                                             )
                                         }
                                     }
                                 }
 
-                                IconButton(onClick = onTerminalClick) {
+                                IconButton(
+                                    onClick = onTerminalClick,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFF0F172A).copy(alpha = 0.82f))
+                                        .border(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                ) {
                                     Icon(
                                         imageVector = Icons.Default.Terminal,
                                         contentDescription = "Terminal",
-                                        tint = MaterialTheme.colorScheme.onBackground
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                        modifier = Modifier.size(19.dp)
                                     )
                                 }
-                                IconButton(onClick = onSettingsClick) {
+                                IconButton(
+                                    onClick = onSettingsClick,
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFF0F172A).copy(alpha = 0.82f))
+                                        .border(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                ) {
                                     Icon(
                                         imageVector = Icons.Default.Settings,
                                         contentDescription = "Settings",
-                                        tint = MaterialTheme.colorScheme.onBackground
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                        modifier = Modifier.size(19.dp)
                                     )
                                 }
                             }
@@ -1111,7 +1162,7 @@ class MainActivity : ComponentActivity() {
                                        currentScreen = Screen.INSTALL_WIZARD
                                    },
                                  onUninstallDistro = {
-                                     // Embedded uninstall: proot → proot-distro remove in Flux
+                                     // Embedded uninstall: proot → proot-distro remove in ShellSpace
                                      // Terminal; chroot → uninstall_debian13_chroot.sh in Root Shell.
                                      val distro = selectedDistro ?: return@DistroSettingsScreen
                                      com.shellspace.desktop.core.terminal.TerminalLauncher.prepareHost(

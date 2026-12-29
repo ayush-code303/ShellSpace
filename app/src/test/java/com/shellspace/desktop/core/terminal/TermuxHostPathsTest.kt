@@ -131,7 +131,7 @@ class TermuxHostPathsTest {
     }
 
     private fun createTempDir(): File {
-        val f = File(System.getProperty("java.io.tmpdir"), "flux_${System.nanoTime()}")
+        val f = File(System.getProperty("java.io.tmpdir"), "ss_${System.nanoTime()}")
         f.mkdirs()
         return f
     }

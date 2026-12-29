@@ -47,7 +47,7 @@ _ss_comment_matching() {
     _cf="$1"
     _px="$2"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
             "${_px}"*) printf '#%s\n' "$_ln" ;;
@@ -61,7 +61,7 @@ _ss_replace_matching() {
     _px="$2"
     _nw="$3"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     _hit=0
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
@@ -80,7 +80,7 @@ _ss_delete_matching() {
     _cf="$1"
     _px="$2"
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
             "${_px}"*) ;;
@@ -92,7 +92,7 @@ _ss_delete_matching() {
 _ss_comment_community_repo() {
     _cf=/etc/pacman.conf
     [ -f "$_cf" ] || return 0
-    _tmp="${_cf}.fluxnew.$$"
+    _tmp="${_cf}.ssnew.$$"
     _in=0
     while IFS= read -r _ln || [ -n "$_ln" ]; do
         case "$_ln" in
@@ -173,7 +173,7 @@ _ss_ensure_groups
 _ss_log "pacman -Sy..."
 if ! pacman -Sy --noconfirm; then
     _ss_log "pacman -Sy failed — retry with community disabled (do not rewrite to ALARM)"
-    cp -f /etc/pacman.conf /etc/pacman.conf.fluxbak 2>/dev/null || true
+    cp -f /etc/pacman.conf /etc/pacman.conf.ssbak 2>/dev/null || true
     if grep -q '^\[community\]' /etc/pacman.conf; then
         _ss_comment_community_repo
     fi

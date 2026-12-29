@@ -542,14 +542,14 @@ object RootShell {
         val prefix = "/data/data/$pkg/files/usr"
         val hostTmp = "$prefix/tmp"
         val bb = cachedBusyBox()
-        val fluxBb = if (!bb.isNullOrEmpty()) "export SHELLSPACE_BB='$bb'; " else ""
+        val ssBb = if (!bb.isNullOrEmpty()) "export SHELLSPACE_BB='$bb'; " else ""
         // Always pin package paths so shellspace (and future flavors) do not fall
         // back to the script's shellspace defaults when SHELLSPACE_* is unset.
         //
         // Android /system/bin/sh rejects `VAR=val if …; then` (assignment before
         // compound command → "syntax error: unexpected 'then'"). Use export +
         // semicolons so the if-list is a normal compound statement.
-        return "${fluxBb}export SHELLSPACE_PACKAGE='$pkg' SHELLSPACE_PREFIX='$prefix' " +
+        return "${ssBb}export SHELLSPACE_PACKAGE='$pkg' SHELLSPACE_PREFIX='$prefix' " +
             "SHELLSPACE_HOST_TMP='$hostTmp' SHELLSPACE_CHROOT='$chrootPath'; " +
             "if [ ! -f $helper ]; then " +
             "for _s in " +

@@ -127,12 +127,12 @@ exit 127
 BWRAP_EOF
 chmod 755 /usr/bin/bwrap
 
-# 5. User flux (prefer uid 1000 when free — matches common XFCE defaults)
+# 5. User shellspace (prefer uid 1000 when free — matches common XFCE defaults)
 if ! id shellspace >/dev/null 2>&1; then
     echo "ShellSpace: Creating user shellspace..."
     if command -v useradd >/dev/null 2>&1; then
         if ! id -u 1000 >/dev/null 2>&1; then
-            useradd -m -u 1000 -s /bin/bash flux 2>/dev/null \
+            useradd -m -u 1000 -s /bin/bash shellspace 2>/dev/null \
                 || useradd -m -s /bin/bash shellspace 2>/dev/null \
                 || useradd -m -s /bin/sh shellspace
         else
@@ -192,7 +192,7 @@ EOF
 fi
 
 # Ensure home ownership / writability.
-# Proot: host process is the Android app uid; chown to flux's guest uid (e.g.
+# Proot: host process is the Android app uid; chown to shellspace's guest uid (e.g.
 # 10302) can make mode-700 dirs unwritable on disk → xfconfd failsafe.
 # Prefer matching /home owner (app uid under proot), then best-effort shellspace:shellspace.
 if [ -d /home/shellspace ]; then

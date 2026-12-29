@@ -34,7 +34,7 @@ class ShellSpaceContrastTokensTest {
     }
 
     @Test
-    fun fluxBodyMuted_hasHighContrastAgainstDarkSurface() {
+    fun ssBodyMuted_hasHighContrastAgainstDarkSurface() {
         val darkSurface = ShellSpaceDarkBg // #121212
         val contrast = contrastRatio(ShellSpaceBodyMuted, darkSurface)
         // WCAG AA requires 4.5:1, WCAG AAA requires 7.0:1
@@ -42,14 +42,14 @@ class ShellSpaceContrastTokensTest {
     }
 
     @Test
-    fun fluxSwitchUncheckedTrack_isDistinctFromDarkSurface() {
+    fun ssSwitchUncheckedTrack_isDistinctFromDarkSurface() {
         assertNotEquals(ShellSpaceDarkBg, ShellSpaceSwitchUncheckedTrack)
         val contrast = contrastRatio(ShellSpaceSwitchUncheckedTrack, ShellSpaceDarkBg)
         assertTrue("Unchecked track must have visible separation on background", contrast > 1.3)
     }
 
     @Test
-    fun fluxSwitchTokens_haveAdequateContrast() {
+    fun ssSwitchTokens_haveAdequateContrast() {
         // Checked thumb on checked track
         val checkedContrast = contrastRatio(ShellSpaceSwitchCheckedThumb, ShellSpaceSwitchCheckedTrack)
         assertTrue("Checked switch thumb/track contrast must be >= 4.5:1", checkedContrast >= 4.5)

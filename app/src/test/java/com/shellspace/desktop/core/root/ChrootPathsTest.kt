@@ -14,7 +14,7 @@ class ChrootPathsTest {
     }
 
     @Test
-    fun helper_fluxLoginPrefersRunuserThenSetuidgid() {
+    fun helper_userLoginPrefersRunuserThenSetuidgid() {
         val cwd = java.io.File("").absoluteFile
         val candidates = listOf(
             java.io.File(cwd, "src/main/assets/scripts/chroot/shellspace_chroot.sh"),
@@ -26,7 +26,7 @@ class ChrootPathsTest {
         assertTrue("numeric setuidgid fallback", text.contains("setuidgid"))
         assertFalse("GNU chroot --userspec is not supported on Android busybox", text.contains("chroot --userspec"))
         assertFalse(
-            "flux login must not hardcode /bin/su only",
+            "user login must not hardcode /bin/su only",
             text.contains("guest_chroot_env /bin/su - \"\$USER_NAME\"")
         )
     }

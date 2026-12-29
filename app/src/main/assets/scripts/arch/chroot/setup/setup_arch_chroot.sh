@@ -257,11 +257,11 @@ fi
         echo "Creating user $USERNAME..."
         groupadd storage
         groupadd wheel
-        id -u shellspace >/dev/null 2>&1 || useradd -m -g users -G wheel,audio,video,storage,aid_inet -s /bin/bash flux
+        id -u shellspace >/dev/null 2>&1 || useradd -m -g users -G wheel,audio,video,storage,aid_inet -s /bin/bash shellspace
         echo "shellspace:shellspace" | chpasswd
         
         # Sudoers
-        echo "flux ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers.d/shellspace
+        echo "shellspace ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers.d/shellspace
         chmod 0440 /etc/sudoers.d/shellspace
         
         # Locales

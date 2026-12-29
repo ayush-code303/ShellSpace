@@ -89,12 +89,12 @@ object BaseDesktopInstallPlan {
 
     /**
      * Guest hw-accel payload: [shellspace_gpu_common.sh] + installer.
-     * [fluxGpu] must already be `turnip`, `virgl`, or `ask` — never `auto`.
+     * [shellSpaceGpu] must already be `turnip`, `virgl`, or `ask` — never `auto`.
      */
     fun hwAccelPayload(
         ctx: Context,
         distroId: String,
-        fluxGpu: String,
+        shellSpaceGpu: String,
         vendor: String,
         extraEnv: Map<String, String> = emptyMap()
     ): String {
@@ -107,7 +107,7 @@ object BaseDesktopInstallPlan {
             sm.getScriptContent("common/setup/shellspace_gpu_common.sh")
         }.getOrDefault("")
         return buildString {
-            append("export SHELLSPACE_GPU='").append(fluxGpu).append("'\n")
+            append("export SHELLSPACE_GPU='").append(shellSpaceGpu).append("'\n")
             append("export SHELLSPACE_GPU_VENDOR='").append(vendor).append("'\n")
             extraEnv.forEach { (k, v) ->
                 append("export ").append(k).append("='").append(v.replace("'", "")).append("'\n")

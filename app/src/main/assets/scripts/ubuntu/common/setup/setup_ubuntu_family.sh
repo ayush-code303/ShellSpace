@@ -47,7 +47,7 @@ _ss_rewrite_ubuntu_mirrors() {
     _ss_log "Rewriting Ubuntu sources to ports.ubuntu.com/ubuntu-ports"
     for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do
         [ -f "$f" ] || continue
-        _tmp="${f}.fluxnew.$$"
+        _tmp="${f}.ssnew.$$"
         # POSIX: no GNU sed required (uutils + gnu-coreutils both present, stay portable).
         while IFS= read -r _ln || [ -n "$_ln" ]; do
             _ln=$(printf '%s' "$_ln" | sed \

@@ -9,7 +9,7 @@ import java.io.File
 class LinuxCommandBuilderTest {
 
     private fun ctx(): FakeContext {
-        val dir = File(System.getProperty("java.io.tmpdir"), "flux_lcb_${System.nanoTime()}")
+        val dir = File(System.getProperty("java.io.tmpdir"), "ss_lcb_${System.nanoTime()}")
         dir.mkdirs()
         return FakeContext(dir, "$dir/jni")
     }
@@ -27,7 +27,7 @@ class LinuxCommandBuilderTest {
     fun sessionUserForType_mapsShells() {
         assertEquals("shellspace", LinuxCommandBuilder.sessionUserForType("shell"))
         assertEquals("root", LinuxCommandBuilder.sessionUserForType("shell-root"))
-        // Component installs need apt/dpkg → root (not interactive flux)
+        // Component installs need apt/dpkg → root (not interactive shellspace)
         assertEquals("root", LinuxCommandBuilder.sessionUserForType("component"))
     }
 
@@ -92,7 +92,7 @@ class LinuxCommandBuilderTest {
     }
 
     @Test
-    fun chrootFlux_noLoginShell_keepsLegacyZsh() {
+    fun chrootUser_noLoginShell_keepsLegacyZsh() {
         withSeededSu {
             val (args, _) = LinuxCommandBuilder.build(
                 ctx(), "exec zsh", user = "shellspace", method = "chroot"
@@ -102,7 +102,7 @@ class LinuxCommandBuilderTest {
     }
 
     @Test
-    fun chrootFlux_bashPref_usesBash() {
+    fun chrootUser_bashPref_usesBash() {
         withSeededSu {
             val (args, _) = LinuxCommandBuilder.build(
                 ctx(), "exec zsh", user = "shellspace", method = "chroot",

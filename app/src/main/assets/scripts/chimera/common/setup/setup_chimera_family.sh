@@ -66,7 +66,7 @@ if ! apk add bash shadow opendoas ca-certificates curl wget2 unzip gtar xz \
         }
 fi
 
-# GNU tool aliases: Flux scripts call `wget` / `tar`. wget2 provides
+# GNU tool aliases: ShellSpace scripts call `wget` / `tar`. wget2 provides
 # /usr/bin/wget2, gtar provides /usr/bin/gtar — link the conventional names.
 if [ ! -e /usr/local/bin/wget ] && command -v wget2 >/dev/null 2>&1; then
     mkdir -p /usr/local/bin

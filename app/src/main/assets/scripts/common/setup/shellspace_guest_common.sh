@@ -180,7 +180,7 @@ _ss_ensure_sudo() {
         # 0400 root:root → "doas is not enabled, Permission denied" under proot.
         chmod 0644 /etc/doas.conf
         chown root:root /etc/doas.conf 2>/dev/null || true
-        # sudo shim so Flux wrappers (zshrc / scripts) keep working.
+        # sudo shim so ShellSpace wrappers (zshrc / scripts) keep working.
         if ! command -v sudo >/dev/null 2>&1; then
             mkdir -p /usr/local/bin
             cat > /usr/local/bin/sudo <<'EOF'

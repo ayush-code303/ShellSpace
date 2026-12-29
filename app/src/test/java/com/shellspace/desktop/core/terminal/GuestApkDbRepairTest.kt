@@ -8,7 +8,7 @@ import kotlin.io.path.createTempDirectory
 
 class GuestApkDbRepairTest {
 
-    private fun filesDir(): File = createTempDirectory("flux-apkdb").toFile()
+    private fun filesDir(): File = createTempDirectory("ss-apkdb").toFile()
 
     @Test
     fun prootAlpine_repairsThenCaches() {

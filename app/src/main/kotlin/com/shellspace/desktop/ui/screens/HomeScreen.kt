@@ -171,11 +171,83 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Distinct ShellSpace Workstation Hero Strip
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color(0xFF0F1E38),
+                            Color(0xFF141833),
+                            Color(0xFF0B1325)
+                        )
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF60A5FA).copy(alpha = 0.35f),
+                            Color(0xFF8B5CF6).copy(alpha = 0.25f)
+                        )
+                    ),
+                    RoundedCornerShape(18.dp)
+                )
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "Workstation",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF60A5FA),
+                    letterSpacing = 0.8.sp
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "${installedDistros.size} ready • ${DistroRepository.supportedDistros.size} available",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFF1F5F9)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        if (session != null) Color(0xFF34D399).copy(alpha = 0.16f)
+                        else Color(0xFF60A5FA).copy(alpha = 0.14f)
+                    )
+                    .border(
+                        1.dp,
+                        if (session != null) Color(0xFF34D399).copy(alpha = 0.45f)
+                        else Color(0xFF60A5FA).copy(alpha = 0.35f),
+                        RoundedCornerShape(50)
+                    )
+                    .padding(horizontal = 11.dp, vertical = 5.dp)
+            ) {
+                Text(
+                    text = if (session != null) "LIVE" else "STANDBY",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = if (session != null) Color(0xFF34D399) else Color(0xFF93C5FD),
+                    letterSpacing = 0.9.sp
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = "Installed Distros",
-            fontSize = 18.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier

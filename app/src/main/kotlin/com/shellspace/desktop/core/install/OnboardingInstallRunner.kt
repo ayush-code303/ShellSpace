@@ -555,7 +555,7 @@ class OnboardingInstallRunner(private val ctx: Context) {
                 )
                 runChrootGuestBlocking(payload, user = "root", phases, phaseIndex, onProgress, path) == 0
             } else {
-                stageFluxGpuCommon()
+                stageGpuCommon()
                 runProotGuestScript(
                     phases, phaseIndex, onProgress, gen,
                     prootName = profile.prootName,
@@ -589,7 +589,7 @@ class OnboardingInstallRunner(private val ctx: Context) {
         return ok
     }
 
-    private fun stageFluxGpuCommon() {
+    private fun stageGpuCommon() {
         val tmp = File(TermuxHostPaths.TMPDIR)
         if (!tmp.exists()) tmp.mkdirs()
         val dest = File(tmp, "shellspace_gpu_common.sh")

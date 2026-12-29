@@ -19,7 +19,7 @@ fi
 
 # setup_kali_family.sh — Kali Rolling (NetHunter-minimal rootfs treated as Kali).
 # Keep kali-rolling. Never add Debian. Never install kali-desktop-* / kali-tools-* /
-# kali-linux-default / kali-linux-large. Flux is uid 1000; leave user kali (uid 100000).
+# kali-linux-default / kali-linux-large. shellspace is uid 1000; leave user kali (uid 100000).
 
 DISTRO_NAME="${1:-kali}"
 echo "ShellSpace: Configuring ${DISTRO_NAME} (Kali Family)..."

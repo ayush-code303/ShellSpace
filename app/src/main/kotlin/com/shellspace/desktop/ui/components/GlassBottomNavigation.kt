@@ -46,25 +46,25 @@ fun GlassBottomNavigation(
 
     Box(
         modifier = modifier
-            .padding(horizontal = 24.dp, vertical = 20.dp)
+            .padding(horizontal = 20.dp, vertical = 18.dp)
             .fillMaxWidth()
-            .height(72.dp)
+            .height(70.dp)
             .shadow(
-                elevation = 10.dp,
-                shape = RoundedCornerShape(percent = 50)
+                elevation = 14.dp,
+                shape = RoundedCornerShape(26.dp)
             )
-            .clip(RoundedCornerShape(percent = 50))
+            .clip(RoundedCornerShape(26.dp))
             .hazeChild(state = hazeState) {
                 backgroundColor = blurBackgroundColor
                 blurRadius = 100.dp
-                noiseFactor = 0.1f
+                noiseFactor = 0.08f
             }
             .border(
                 border = BorderStroke(
                     1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f)
                 ),
-                shape = RoundedCornerShape(percent = 50)
+                shape = RoundedCornerShape(26.dp)
             )
     ) {
         NavigationBar(
@@ -85,15 +85,15 @@ fun GlassBottomNavigation(
                     label = {
                         Text(
                             text = tab.title,
-                            fontSize = 12.sp
+                            fontSize = 11.5.sp
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.secondary,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        selectedTextColor = MaterialTheme.colorScheme.secondary,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        indicatorColor = Color.Transparent
+                        selectedIconColor = Color(0xFF93C5FD),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.52f),
+                        selectedTextColor = Color(0xFFE0F2FE),
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.52f),
+                        indicatorColor = Color(0xFF3B82F6).copy(alpha = 0.22f)
                     )
                 )
             }

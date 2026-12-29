@@ -11,7 +11,7 @@ class TerminalLauncherTest {
 
     @Test
     fun prepareHostBlocking_returnsFastWhenHostReady() {
-        val dir = createTempDirectory("flux-launcher").toFile()
+        val dir = createTempDirectory("ss-launcher").toFile()
         try {
             val files = dir
             // A valid extracted tree: termux-exec lib + versioned marker.
@@ -44,7 +44,7 @@ class TerminalLauncherTest {
 
     @Test
     fun deployScripts_respectsDeployMarker() {
-        val dir = createTempDirectory("flux-deploy").toFile()
+        val dir = createTempDirectory("ss-deploy").toFile()
         try {
             val ctx = FakeContext(dir, "$dir/jni")
             // No marker and no assets -> deploy must fail closed (not mark).

@@ -90,7 +90,7 @@ parse_upload() {
 # --- collect ------------------------------------------------------------------
 
 kotlin_pins="$(parse_kotlin)"
-flux_pins="$(parse_shellspace_install)"
+install_pins="$(parse_shellspace_install)"
 debian_pin="$(parse_chroot_script "$DEBIAN_CHROOT")"
 alpine_pin="$(parse_chroot_script "$ALPINE_CHROOT")"
 upload_pins="$(parse_upload)"
@@ -114,7 +114,7 @@ if [ "$(printf '%s' "$kotlin_pins" | grep -c '')" -ne 12 ]; then
   FAIL=1
 fi
 
-check_pairs "shellspace_install.sh" "$flux_pins" "$kotlin_pins"
+check_pairs "shellspace_install.sh" "$install_pins" "$kotlin_pins"
 check_pairs "scripts/upload_rootfs_release.sh" "$upload_pins" "$kotlin_pins"
 
 # Dedicated chroot scripts only pin their own distro.

@@ -154,7 +154,7 @@ class ProotCommandBuilderTest {
 
     @Test
     fun direct_launch_builds_proot_argv_without_python() {
-        val prefix = kotlin.io.path.createTempDirectory("flux-direct").toFile()
+        val prefix = kotlin.io.path.createTempDirectory("ss-direct").toFile()
         val container = java.io.File(prefix, "var/lib/proot-distro/containers/debian")
         val rootfs = java.io.File(container, "rootfs")
         java.io.File(rootfs, "etc").mkdirs()

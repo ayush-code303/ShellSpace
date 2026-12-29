@@ -163,7 +163,7 @@ if ! command -v git >/dev/null 2>&1 || ! command -v zsh >/dev/null 2>&1; then
     fi
 fi
 command -v git >/dev/null 2>&1 || handle_error "git missing (required for Oh My Zsh / pokemon)"
-command -v zsh >/dev/null 2>&1 || handle_error "zsh missing (required for Flux shell)"
+command -v zsh >/dev/null 2>&1 || handle_error "zsh missing (required for ShellSpace shell)"
 
 # pokemon-colorscripts install.sh needs a python interpreter.
 if ! command -v python3 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1; then

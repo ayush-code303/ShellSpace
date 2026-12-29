@@ -147,7 +147,7 @@ class GuestZshrcRepairTest {
 
     @Test
     fun ensureZprofile_writesOnce() {
-        val dir = createTempDirectory("flux-zprofile").toFile()
+        val dir = createTempDirectory("ss-zprofile").toFile()
         try {
             GuestZshrcRepair.ensureZprofile(dir)
             val f = File(dir, ".zprofile")
@@ -163,7 +163,7 @@ class GuestZshrcRepairTest {
 
     @Test
     fun ensureGuestLoginShellZsh_updatesPasswd() {
-        val dir = createTempDirectory("flux-zshrc").toFile()
+        val dir = createTempDirectory("ss-zshrc").toFile()
         try {
             File(dir, "bin").mkdirs()
             File(dir, "bin/zsh").writeText("#!/bin/zsh\n")
@@ -183,7 +183,7 @@ class GuestZshrcRepairTest {
 
     @Test
     fun ensureGuestLoginShellZsh_noopWithoutZsh() {
-        val dir = createTempDirectory("flux-zshrc-no").toFile()
+        val dir = createTempDirectory("ss-zshrc-no").toFile()
         try {
             File(dir, "etc").mkdirs()
             val passwd = File(dir, "etc/passwd")
@@ -196,7 +196,7 @@ class GuestZshrcRepairTest {
     }
 
     private fun prootFilesDir(): File =
-        createTempDirectory("flux-zshrc-proot").toFile()
+        createTempDirectory("ss-zshrc-proot").toFile()
 
     @Test
     fun repairIfNeeded_chimera_createsApkWrappedZshrc() {
@@ -347,13 +347,13 @@ class GuestZshrcRepairTest {
             File(rootfs, "root").mkdirs()
             val ctx = FakeContext(dir, "$dir/jni")
             GuestZshrcRepair.repairIfNeeded(ctx, "proot", "fedora")
-            val fluxJsonc = File(home, ".local/share/fastfetch/presets/termux.jsonc")
+            val ssJsonc = File(home, ".local/share/fastfetch/presets/termux.jsonc")
             val rootJsonc = File(rootfs, "root/.local/share/fastfetch/presets/termux.jsonc")
             val sysJsonc = File(rootfs, "usr/share/fastfetch/presets/termux.jsonc")
-            assertTrue(fluxJsonc.isFile)
+            assertTrue(ssJsonc.isFile)
             assertTrue(rootJsonc.isFile)
             assertTrue(sysJsonc.isFile)
-            val text = fluxJsonc.readText()
+            val text = ssJsonc.readText()
             assertTrue(text.contains("\"folders\""))
             assertTrue(text.contains("\"/\""))
             assertFalse(text.contains("(pacman)"))

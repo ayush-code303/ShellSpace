@@ -249,108 +249,40 @@ private fun WelcomePage(onNext: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top Hero Header
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 16.dp, bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Glowing Logo Container
-            Box(
-                modifier = Modifier
-                    .size(68.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                ShellSpaceAccentViolet.copy(alpha = 0.25f),
-                                ShellSpaceAccentCyan.copy(alpha = 0.25f)
-                            )
-                        )
-                    )
-                    .border(1.dp, ShellSpaceHairline, RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo),
-                    contentDescription = "ShellSpace Logo",
-                    modifier = Modifier.size(44.dp)
-                )
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            Text(
-                text = "ShellSpace",
-                fontSize = 32.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = colors.onBackground,
-                letterSpacing = 0.5.sp
-            )
-
-            Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = "Full Linux desktop on Android — no Termux app required",
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center,
-                color = colors.onBackground.copy(alpha = 0.72f),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-        }
-
-        // Scrollable Features & Illustration Area
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Feature 1: PRoot & Chroot
-            ModernFeatureCard(
-                icon = Icons.Filled.Storage,
-                iconTint = ShellSpaceAccentViolet,
-                title = "PRoot & Chroot",
-                description = "No root required with PRoot mode, or run with full native speed via Chroot on rooted devices."
-            )
-
-            // Feature 2: Desktop & Themes
-            ModernFeatureCard(
-                icon = Icons.Filled.DesktopWindows,
-                iconTint = ShellSpaceAccentCyan,
-                title = "XFCE4 Desktop",
-                description = "Pre-configured desktop experience with ShellSpace glass themes, icons, wallpapers, and fonts."
-            )
-
-            // Feature 3: Integrated Terminal & X11
-            ModernFeatureCard(
-                icon = Icons.Filled.Terminal,
-                iconTint = BrandCream,
-                title = "Embedded Terminal & X11",
-                description = "Built-in hardware accelerated X11 display and multi-tab terminal with Oh My Zsh integration."
-            )
-
             Spacer(Modifier.height(4.dp))
 
-            // Responsive Illustration Banner
+            // Hero artwork card at the top (distinct ShellSpace layout)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 130.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colors.surface.copy(alpha = 0.45f))
-                    .border(1.dp, ShellSpaceHairline, RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
+                    .height(198.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0xFF070D19))
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            listOf(
+                                ShellSpaceAccentCyan.copy(alpha = 0.55f),
+                                ShellSpaceAccentViolet.copy(alpha = 0.45f),
+                                ShellSpaceHairline
+                            )
+                        ),
+                        shape = RoundedCornerShape(24.dp)
+                    )
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.onboarding_bg_1),
-                    contentDescription = null,
+                    contentDescription = "ShellSpace Linux Workstation",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -361,21 +293,208 @@ private fun WelcomePage(onNext: () -> Unit) {
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Transparent,
-                                    ShellSpaceDarkBg.copy(alpha = 0.65f)
+                                    Color(0xFF070D19).copy(alpha = 0.25f),
+                                    Color(0xFF070D19).copy(alpha = 0.90f)
                                 )
                             )
                         )
                 )
+                // Version pill
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(14.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color(0xFF070D19).copy(alpha = 0.72f))
+                        .border(1.dp, ShellSpaceAccentCyan.copy(alpha = 0.4f), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "v${com.shellspace.desktop.BuildConfig.VERSION_NAME} • ARM64 WORKSTATION",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ShellSpaceAccentCyan,
+                        letterSpacing = 0.8.sp
+                    )
+                }
+                // Brand row anchored cleanly at bottom of hero card
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_logo),
+                        contentDescription = "ShellSpace Logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(
+                                1.dp,
+                                Brush.linearGradient(
+                                    listOf(
+                                        ShellSpaceAccentCyan.copy(alpha = 0.75f),
+                                        ShellSpaceAccentViolet.copy(alpha = 0.65f)
+                                    )
+                                ),
+                                RoundedCornerShape(14.dp)
+                            )
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "ShellSpace",
+                            fontSize = 26.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFF8FAFC),
+                            letterSpacing = 0.3.sp
+                        )
+                        Text(
+                            text = "Standalone Linux Desktop for Android",
+                            fontSize = 12.5.sp,
+                            color = Color(0xFFCBD5E1)
+                        )
+                    }
+                }
+            }
+
+            // Two-column capability tiles
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                WelcomeCapabilityTile(
+                    icon = Icons.Filled.Storage,
+                    accent = ShellSpaceAccentViolet,
+                    title = "PRoot & Chroot",
+                    subtitle = "Rootless or native root speed across 12 distros",
+                    modifier = Modifier.weight(1f)
+                )
+                WelcomeCapabilityTile(
+                    icon = Icons.Filled.DesktopWindows,
+                    accent = ShellSpaceAccentCyan,
+                    title = "XFCE4 & KDE",
+                    subtitle = "Hardware-accelerated X11 & dark glass theme",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Wide highlight card
+            ModernFeatureCard(
+                icon = Icons.Filled.Terminal,
+                iconTint = ShellSpaceAccentCyan,
+                title = "Embedded Terminal, Audio & App Store",
+                description = "Built-in multi-tab terminal with Oh My Zsh, PulseAudio sound, GPU drivers, and a one-tap Linux App Store — no external apps required."
+            )
+
+            // Quick stat chips row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                WelcomeStatPill(label = "12 Distros", accent = ShellSpaceAccentCyan, modifier = Modifier.weight(1f))
+                WelcomeStatPill(label = "Zero Termux", accent = ShellSpaceAccentViolet, modifier = Modifier.weight(1f))
+                WelcomeStatPill(label = "X11 + Audio", accent = BrandCream, modifier = Modifier.weight(1f))
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
 
         // Get Started CTA
         ShellSpacePrimaryButton(
-            text = "Get Started",
+            text = "Launch Setup",
             icon = Icons.Filled.ChevronRight,
             onClick = onNext
+        )
+    }
+}
+
+@Composable
+private fun WelcomeCapabilityTile(
+    icon: ImageVector,
+    accent: Color,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.surface.copy(alpha = 0.88f),
+                        Color(0xFF0A1120).copy(alpha = 0.92f)
+                    )
+                )
+            )
+            .border(1.dp, accent.copy(alpha = 0.24f), RoundedCornerShape(18.dp))
+            .padding(14.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(accent.copy(alpha = 0.16f))
+                .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = title,
+            fontSize = 14.5.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.onSurface
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            fontSize = 11.5.sp,
+            lineHeight = 15.5.sp,
+            color = colors.onSurface.copy(alpha = 0.68f)
+        )
+    }
+}
+
+@Composable
+private fun WelcomeStatPill(
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color(0xFF0F172A).copy(alpha = 0.78f))
+            .border(1.dp, ShellSpaceHairline, RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(accent)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFFCBD5E1),
+            maxLines = 1
         )
     }
 }
@@ -391,18 +510,25 @@ private fun ModernFeatureCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.surface.copy(alpha = 0.72f))
-            .border(1.dp, ShellSpaceHairline, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colors.surface.copy(alpha = 0.85f),
+                        Color(0xFF0A1120).copy(alpha = 0.90f)
+                    )
+                )
+            )
+            .border(1.dp, ShellSpaceHairline, RoundedCornerShape(18.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(42.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(RoundedCornerShape(12.dp))
                 .background(iconTint.copy(alpha = 0.15f))
-                .border(1.dp, iconTint.copy(alpha = 0.35f), RoundedCornerShape(10.dp)),
+                .border(1.dp, iconTint.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -1730,24 +1856,56 @@ private fun ShellSpacePrimaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
+    val bgBrush = if (enabled) {
+        Brush.horizontalGradient(
+            listOf(
+                Color(0xFF3B82F6),
+                Color(0xFF6366F1),
+                Color(0xFF8B5CF6)
+            )
+        )
+    } else {
+        Brush.horizontalGradient(
+            listOf(
+                ShellSpaceSwitchUncheckedTrack,
+                ShellSpaceSwitchUncheckedTrack
+            )
+        )
+    }
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = BrandCream,
-            contentColor = ShellSpaceDarkSurface,
-            disabledContainerColor = ShellSpaceSwitchUncheckedTrack,
-            disabledContentColor = ShellSpaceBodyMuted
-        ),
-        shape = RoundedCornerShape(14.dp)
+            .height(54.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(bgBrush)
+            .border(
+                1.dp,
+                if (enabled) Color(0xFF93C5FD).copy(alpha = 0.45f) else Color.Transparent,
+                RoundedCornerShape(18.dp)
+            )
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Text(text, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-        if (icon != null) {
-            Spacer(Modifier.width(6.dp))
-            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = text,
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.5.sp,
+                color = if (enabled) Color(0xFFF8FAFC) else ShellSpaceBodyMuted,
+                letterSpacing = 0.2.sp
+            )
+            if (icon != null) {
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (enabled) Color(0xFFF8FAFC) else ShellSpaceBodyMuted,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
         }
     }
 }

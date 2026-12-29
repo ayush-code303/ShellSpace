@@ -420,7 +420,7 @@ resolve_login_shell() {
   printf '%s' "sh"
 }
 
-# Seed Flux zsh profile when customization never wrote one (Alpine chroot).
+# Seed ShellSpace zsh profile when customization never wrote one (Alpine chroot).
 ensure_ss_zsh_profile() {
   [ "$USER_NAME" = "shellspace" ] || return 0
   _home="$SHELLSPACE_CHROOT/home/shellspace"
@@ -558,7 +558,7 @@ guest_sh() {
   fi
 }
 
-# Argv-preserving exec (root: chroot + binary; flux: su -c with quoted argv).
+# Argv-preserving exec (root: chroot + binary; shellspace: su -c with quoted argv).
 guest_exec() {
   if [ "$#" -lt 1 ]; then
     die "exec requires CMD"

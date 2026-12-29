@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- NativeCode design tokens (ui_design.md / NC.*) -->
-    <color name="nc_bg">#131313</color>
-    <color name="nc_surface">#131313</color>
-    <color name="nc_surface_container">#1E1E1E</color>
-    <color name="nc_surface_bright">#393939</color>
-    <color name="nc_primary">#3DDC84</color>
-    <color name="nc_on_primary">#0A0A0A</color>
-    <color name="nc_on_surface">#FAFAFA</color>
-    <color name="nc_outline_variant">#3C4A3F</color>
-    <color name="nc_ek_bar_bg">#0A0A0A</color>
-    <color name="nc_ek_active_bg">#3DDC84</color>
-    <color name="nc_ek_active_text">#0A0A0A</color>
+    <!-- ShellSpace Dark Navy Panther design tokens -->
+    <color name="nc_bg">#070D19</color>
+    <color name="nc_surface">#070D19</color>
+    <color name="nc_surface_container">#0F172A</color>
+    <color name="nc_surface_bright">#1E293B</color>
+    <color name="nc_primary">#60A5FA</color>
+    <color name="nc_on_primary">#070D19</color>
+    <color name="nc_on_surface">#F1F5F9</color>
+    <color name="nc_outline_variant">#26354D</color>
+    <color name="nc_ek_bar_bg">#050A14</color>
+    <color name="nc_ek_active_bg">#60A5FA</color>
+    <color name="nc_ek_active_text">#070D19</color>
 </resources>

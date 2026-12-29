@@ -14,7 +14,7 @@ import java.io.File
 class TerminalShellCatalogTest {
 
     private fun ctx(): FakeContext {
-        val dir = File(System.getProperty("java.io.tmpdir"), "flux_tsc_${System.nanoTime()}")
+        val dir = File(System.getProperty("java.io.tmpdir"), "ss_tsc_${System.nanoTime()}")
         dir.mkdirs()
         return FakeContext(dir, "$dir/jni")
     }

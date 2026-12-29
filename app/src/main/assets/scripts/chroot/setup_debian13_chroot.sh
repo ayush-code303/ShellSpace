@@ -496,15 +496,12 @@ fi
 
     progress "Using Root Busybox: $BB"
 
-    DEBIANPATH="/data/local/tmp/chrootDebian13"
+    DEBIANPATH="${SHELLSPACE_CHROOT:-/data/local/tmp/chrootDebian13}"
 
-    # Already installed: marker and/or a real shell binary (app cannot always see this path).
-    if [ -f "$DEBIANPATH/.shellspace_configured" ] || [ -e "$DEBIANPATH/bin/sh" ] || [ -e "$DEBIANPATH/usr/bin/bash" ]; then
+    # Already installed only when configuration completed (marker written at end of configure).
+    if [ -f "$DEBIANPATH/.shellspace_configured" ] && { [ -e "$DEBIANPATH/bin/sh" ] || [ -e "$DEBIANPATH/usr/bin/bash" ]; }; then
         success "Debian 13 Chroot already installed."
         progress "Skipping installation (rootfs at $DEBIANPATH)..."
-        # Ensure marker exists for future probes
-        touch "$DEBIANPATH/.shellspace_configured" 2>/dev/null || true
-        # Print probe lines the app can match in logs
         progress "VERIFY: chroot present (bin/sh or bash + marker)"
         am start -a android.intent.action.VIEW -d "shellspace://callback?result=success&name=distro_install_debian13_chroot" >/dev/null 2>&1 || true
         exit 0

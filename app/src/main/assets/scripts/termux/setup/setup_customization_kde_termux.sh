@@ -48,15 +48,17 @@ echo " [✅] Icon theme step complete"
 # ── Step 2: Wallpaper ─────────────────────────────────────
 echo ""
 echo "===== Setting Up Wallpaper ====="
-WALLPAPER_PATH="$HOME/.shellspace/wallpapers/shellspace_dark.jpg"
+WALLPAPER_NAME="shellspace-dark.png"
+[ "${SHELLSPACE_THEME:-dark}" = "light" ] && WALLPAPER_NAME="shellspace-light.png"
+WALLPAPER_PATH="$HOME/.shellspace/wallpapers/$WALLPAPER_NAME"
 if [ ! -f "$WALLPAPER_PATH" ]; then
-    echo " Downloading wallpaper..."
+    echo " Downloading ShellSpace wallpaper..."
     curl -fsSL \
-        "https://raw.githubusercontent.com/sabamdarif/termux-desktop/main/wallpaper/wall-0.jpg" \
+        "https://raw.githubusercontent.com/ayush-code303/ShellSpace/main/app/src/main/assets/xfce4/wallpaper/$WALLPAPER_NAME" \
         -o "$WALLPAPER_PATH" || {
         echo " [⚠️] curl download failed — trying ImageMagick fallback..."
         if command -v convert >/dev/null 2>&1; then
-            convert -size 1920x1080 xc:#0d1117 "$WALLPAPER_PATH" 2>/dev/null || true
+            convert -size 1920x1080 xc:#070d19 "$WALLPAPER_PATH" 2>/dev/null || true
             echo " [⚠️] Using generated solid fallback wallpaper"
         else
             echo " [⚠️] No wallpaper — neither curl nor convert available"
@@ -324,4 +326,6 @@ echo "🎨 KDE customization applied!"
 echo "   Theme: Breeze Dark | Icons: Papirus-Dark | Scale: 2x"
 echo "   KWin compositing disabled for mobile GPU stability."
 echo "   Restart KDE Plasma for changes to fully take effect."
-read -p "Press Enter to close..."
+if [ -t 0 ]; then
+    read -r -p "Press Enter to close..."
+fi

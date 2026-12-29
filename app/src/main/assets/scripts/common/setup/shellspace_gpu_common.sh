@@ -146,7 +146,7 @@ shellspace_gpu_apply_runtime() {
     elif [ -r /etc/shellspace/gpu_mode ]; then
         MODE=$(tr -d '[:space:]' </etc/shellspace/gpu_mode)
     fi
-    case "$MODE" in turnip|panvk|virgl) ;; *) MODE=virgl ;; esac
+    case "$MODE" in turnip|panvk|virgl|software) ;; *) MODE=virgl ;; esac
     if [ "$MODE" = turnip ]; then
         if shellspace_gpu_has_kgsl_dri; then
             export MESA_LOADER_DRIVER_OVERRIDE=kgsl
@@ -215,7 +215,7 @@ shellspace_gpu_apply_runtime() {
     elif [ -r /etc/shellspace/gpu_mode ]; then
         MODE=$(tr -d '[:space:]' </etc/shellspace/gpu_mode)
     fi
-    case "$MODE" in turnip|panvk|virgl) ;; *) MODE=virgl ;; esac
+    case "$MODE" in turnip|panvk|virgl|software) ;; *) MODE=virgl ;; esac
     if [ "$MODE" = turnip ]; then
         if shellspace_gpu_has_kgsl_dri; then
             export MESA_LOADER_DRIVER_OVERRIDE=kgsl

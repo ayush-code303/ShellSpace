@@ -75,6 +75,14 @@ jobs:
               -p "jniLibs_com.shellspace.desktop.tar" \
               -D dist-bootstrap
           fi
+          EXPECTED_SHA=$(sed -n 's/.*sha256 = "\([0-9a-f]\{64\}\)".*/\1/p' app/src/main/kotlin/com/shellspace/desktop/core/install/HostBootstrap.kt | head -n1)
+          ACTUAL_SHA=$(sha256sum dist-bootstrap/bootstrap_com.shellspace.desktop.tar | awk '{print $1}')
+          echo "Bootstrap expected SHA-256: $EXPECTED_SHA"
+          echo "Bootstrap actual   SHA-256: $ACTUAL_SHA"
+          if [ -z "$EXPECTED_SHA" ] || [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+            echo "::error::Bootstrap SHA-256 mismatch!"
+            exit 1
+          fi
           cp dist-bootstrap/bootstrap_com.shellspace.desktop.tar native/bootstrap/com.shellspace.desktop/bootstrap.tar
           tar -xf dist-bootstrap/jniLibs_com.shellspace.desktop.tar -C native/bootstrap/com.shellspace.desktop/
 

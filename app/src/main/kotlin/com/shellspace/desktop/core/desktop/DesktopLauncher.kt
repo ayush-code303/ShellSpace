@@ -141,6 +141,10 @@ object DesktopLauncher {
         }
 
         TerminalLauncher.prepareHost(app) { ok ->
+            if (guiUserStopping) {
+                startInFlight = false
+                return@prepareHost
+            }
             if (!ok) {
                 startInFlight = false
                 toast(app, "Host not ready — open Settings to initialize")
@@ -162,7 +166,9 @@ object DesktopLauncher {
                     RootShell.resolveBusyBox()
                     val installed = TerminalLauncher.isChrootInstalled(path)
                     main.post {
-                        if (!installed) {
+                        if (guiUserStopping) {
+                            startInFlight = false
+                        } else if (!installed) {
                             startInFlight = false
                             toast(app, "Chroot not installed. Complete install first.")
                             finishStart(app, distroId, false, "Chroot not installed", onResult)
@@ -419,7 +425,6 @@ object DesktopLauncher {
         if (t.isEmpty()) return false
         return t.contains("X server PID=") ||
             t.contains("host X0 socket ready") ||
-            t.contains("SHELLSPACE_DESKTOP_READY") ||
             t.contains("SHELLSPACE_DESKTOP_READY")
     }
 

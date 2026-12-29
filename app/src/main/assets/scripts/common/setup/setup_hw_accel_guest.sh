@@ -217,12 +217,12 @@ fi
 
 if [ "$MODE" = turnip ]; then
     TURNIP_OK=""
-    rm -f /etc/shellspace/turnip_version
     for _n in 1 2; do
         eval "_spec=\${SHELLSPACE_TURNIP_$_n:-}"
         [ -n "$_spec" ] || continue
         # shellcheck disable=SC2086
         set -- $_spec
+        [ $# -ge 3 ] || continue
         echo "ShellSpace: Downloading Mesa/Turnip $1..."
         if _shellspace_gpu_fetch "$2" /tmp/turnip.tar.gz \
             && [ "$(sha256sum /tmp/turnip.tar.gz | cut -d' ' -f1)" = "$3" ] \
@@ -261,8 +261,8 @@ _ss_panvk_deps() {
     _m=$(gcc -print-multiarch 2>/dev/null || echo aarch64-linux-gnu)
     _wl=$(ls /usr/lib/$_m/libwayland-client.so.0 2>/dev/null | head -1)
     _defs=""
-    grep -q wl_fixes_interface "$_wl" 2>/dev/null || _defs="$_defs -DSTUB_FIXES"
-    grep -q wl_display_dispatch_queue_timeout "$_wl" 2>/dev/null || _defs="$_defs -DSTUB_TIMEOUT"
+    grep -aq wl_fixes_interface "$_wl" 2>/dev/null || _defs="$_defs -DSTUB_FIXES"
+    grep -aq wl_display_dispatch_queue_timeout "$_wl" 2>/dev/null || _defs="$_defs -DSTUB_TIMEOUT"
     cat > /tmp/panvk_shim.c << 'SHIMEOF'
 #ifdef STUB_FIXES
 struct wl_interface { const char *name; int version; int method_count; const void *methods; int event_count; const void *events; };

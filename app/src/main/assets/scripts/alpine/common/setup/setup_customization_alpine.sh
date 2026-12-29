@@ -164,6 +164,7 @@ else
             unzip -q -o /tmp/theme.zip -d /tmp/shellspace_theme_zip
             TFILE="$(find /tmp/shellspace_theme_zip -name "$THEME_TAR" 2>/dev/null | head -1)"
         fi
+        [ -n "$TFILE" ] || handle_error "Theme Archive Missing"
         extract_local_tar "$TFILE" "$THEME_DIR" || handle_error "Theme Extract"
     fi
     if ! icon_is_installed "$SEL_ICON"; then
@@ -182,6 +183,7 @@ else
             unzip -q -o /tmp/cursor.zip -d /tmp/shellspace_cursor_zip
             CFILE="$(find /tmp/shellspace_cursor_zip -name "$CURSOR_TAR" 2>/dev/null | head -1)"
         fi
+        [ -n "$CFILE" ] || handle_error "Cursor Archive Missing"
         extract_local_tar "$CFILE" "$ICON_DIR" || handle_error "Cursor Extract"
     fi
 fi
@@ -399,9 +401,9 @@ cat > "$ZSHRC" << 'ZSHEOF'
 # Guest PATH only — never inherit host PREFIX/bin (nested proot glue errors).
 export PATH="$HOME/.local/bin:/opt/nodejs/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
-# Setup Locales
-export LANG=en_US.UTF-8
-export LC_ALL=en_US.UTF-8
+# Setup Locales (musl ships C.UTF-8 by default)
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
 
 # Host PROOT_TMP_DIR is not writable as guest uid; use guest /tmp.
 unset PROOT_TMP_DIR
@@ -442,7 +444,7 @@ _ss_chown "$CUSTOM_USER:$CUSTOM_GROUP" "$ZSHRC"
 # Login zsh (`su -` / `zsh -l`) skips .zshrc unless also interactive.
 ZPROFILE="$USER_HOME/.zprofile"
 if [ ! -f "$ZPROFILE" ]; then
-    printf '%s\n' '[[ -o interactive ]] || { [ -f "$HOME/.zshrc" ] && . "$HOME/.zshrc"; }' \
+    printf '%s\n' '[[ -o interactive ]] && [ -f "$HOME/.zshrc" ] && . "$HOME/.zshrc"' \
         > "$ZPROFILE"
     _ss_chown "$CUSTOM_USER:$CUSTOM_GROUP" "$ZPROFILE"
 fi

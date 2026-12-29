@@ -151,7 +151,7 @@ export const VM_CATALOG_TEMPLATES: MachineVMTemplate[] = [
     version: 'Rolling aarch64',
     arch: 'aarch64',
     engine: 'chroot',
-    imageUrl: 'http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz',
+    imageUrl: 'https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz',
     sha256Prefix: '2c26b46b68ffc68f',
     defaultVcpu: 4,
     defaultRamGB: 4,

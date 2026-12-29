@@ -218,8 +218,9 @@ class MainActivity : ComponentActivity() {
         extraEnv: Map<String, String>
     ): String? {
         val scriptManager = com.shellspace.desktop.core.data.ScriptManager(ctx)
-        val envBlock = extraEnv.entries.joinToString("\n") {
-            "export ${it.key}=\"${it.value}\""
+        val envBlock = extraEnv.entries.joinToString("\n") { (k, v) ->
+            val escaped = v.replace("'", "'\"'\"'")
+            "export $k='$escaped'"
         }
         val base = scriptManager.getScriptContent(component.scriptName)
         val common = if (component.id == "hw_accel") {

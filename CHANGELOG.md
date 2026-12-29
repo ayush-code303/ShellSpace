@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.2.0 — 2026-12-29
+
+### Added
+- **New Flagship 1920×1080 Dark & Light Wallpapers**: Replaced `shellspace-dark.png`, `shellspace-light.png`, `web/public/main-wallpaper.jpg`, and the bundled web catalog wallpaper with custom high-contrast midnight-navy cosmic aurora + wireframe panther artwork (dark) and frosted alabaster glass silk waves (light).
+- **Bootstrap SHA-256 Verification in CI**: `.github/workflows/build-apk.yml` now strictly verifies `bootstrap_com.shellspace.desktop.tar` against the pinned hash in `HostBootstrap.kt` before staging.
+
+### Fixed
+- **Software GPU Mode (`llvmpipe`) Unreachable Bug**: Allowed `SHELLSPACE_GPU_RUNTIME=software` in both copies of `shellspace_gpu_apply_runtime()` (`shellspace_gpu_common.sh`) instead of coercing it to `virgl`.
+- **Metasploit Installer Download Bug**: Replaced 4× duplicate `curl` calls and draft comments in `setup_cybersec_debian.sh` with one safe `curl -fsSL` download, and guarded the trailing `read -p` prompt with `[ -t 0 ]`.
+- **Dead Documentation Links**: Updated 3 broken `docs/tutorial/*.md` links in `PrerequisitesScreen.kt` to real docs (`docs/BUILDING.md`, `docs/ARCHITECTURE.md`, `docs/GPU_ACCELERATION.md`).
+- **DesktopLauncher Stop/Start Race & Duplicate Check**: Honored `guiUserStopping` inside `prepareHost` and chroot-probe callbacks so stopping during startup cancels cleanly; removed duplicate `SHELLSPACE_DESKTOP_READY` check.
+- **PackageCatalog Multi-Distro Overrides**: Added missing `DNF`, `XBPS`, and `ZYPPER` overrides for `python3`, `rust`, `qemu-aarch64`, and `qemu-x86_64`.
+- **Debian 13 Chroot Partial-Extract Bug**: Required `.shellspace_configured` marker plus shell binary instead of OR-ing `bin/sh`, and honored `SHELLSPACE_CHROOT`.
+- **Turnip Marker & Binary Grep Safety**: Stopped deleting `/etc/shellspace/turnip_version` before download, checked positional arg count, and switched to `grep -aq` on binary `.so` files in `setup_hw_accel_guest.sh`.
+- **Alpine & Debian Customization Fixes**: Switched Alpine `.zshrc` locale to musl-native `C.UTF-8`, fixed `.zprofile` so non-interactive login shells don't source `.zshrc`, guarded empty `TFILE`/`CFILE`, moved Debian `xfsettingsd` launch inside the active-session block, and removed hardcoded `Asia/Kolkata` timezone.
+- **Termux KDE Wallpaper URL & Shell Escaping**: Switched `setup_customization_kde_termux.sh` from a third-party repo URL to ShellSpace's own wallpaper asset, guarded trailing `read -p`, single-quote escaped `envBlock` exports in `MainActivity.kt`, and guarded cancelled chroot log lines in `OnboardingInstallRunner.kt`.
+- **Web Companion Polish**: Synced stale `1.0.1` version strings in `web/` to `1.2.0` and upgraded `http://os.archlinuxarm.org/` to HTTPS.
+
 ## v1.1.0 — 2026-12-29
 
 ### Added

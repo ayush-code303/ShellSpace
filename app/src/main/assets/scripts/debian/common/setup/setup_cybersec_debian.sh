@@ -130,26 +130,16 @@ echo "ShellSpace: Installing Metasploit Framework..."
 if ! command -v msfconsole >/dev/null; then
     echo " - Downloading Official Installer..."
     # The Rapid7 script handles aptitude dependencies and ruby environment
-    curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > /tmp/msfinstall
-    
-    # Actually, simpler URL often cited:
-    curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb -o /tmp/msfinstall
-    # Wait, the standard "curl | bash" is:
-    # curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod 755 msfinstall && ./msfinstall
-    # However, verified URL for the script is:
-    curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb -o /tmp/msfinstall
-    
-    # That assumes the ERB is the script source, checking official docs:
-    # curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod 755 msfinstall && ./msfinstall
-    # Actually, the user-facing script is often:
-    curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb -o /tmp/msfinstall
-    
-    # Official one-liner usually used:
-    # curl https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb > msfinstall && chmod 755 msfinstall && ./msfinstall
-    
-    chmod +x /tmp/msfinstall
-    /tmp/msfinstall || echo " [⚠️] Metasploit Installer failed (check network/deps)."
-    rm /tmp/msfinstall
+    if curl -fsSL \
+        "https://raw.githubusercontent.com/rapid7/metasploit-omnibus/master/config/templates/metasploit-framework-wrappers/msfupdate.erb" \
+        -o /tmp/msfinstall && [ -s /tmp/msfinstall ]; then
+        chmod +x /tmp/msfinstall
+        /tmp/msfinstall || echo " [⚠️] Metasploit Installer failed (check network/deps)."
+        rm -f /tmp/msfinstall
+    else
+        rm -f /tmp/msfinstall
+        echo " [⚠️] Metasploit installer download failed (check network)."
+    fi
     
     # The installer sets up /opt/metasploit-framework and links binaries to /usr/bin
 else
@@ -235,4 +225,6 @@ verify_installation() {
 verify_installation
 
 echo "Note: Some tools (like Wireshark capture) may require 'sudo' or group membership enabled above."
-read -p "Press Enter to close..."
+if [ -t 0 ]; then
+    read -r -p "Press Enter to close..."
+fi

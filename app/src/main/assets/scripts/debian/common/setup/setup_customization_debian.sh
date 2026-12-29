@@ -627,7 +627,7 @@ cat <<'EOF' > "$PANEL_CONFIG_DIR/xfce4-panel.xml"
       <property name="show-seconds" type="bool" value="true"/>
       <property name="show-inactive" type="bool" value="true"/>
       <property name="show-meridiem" type="bool" value="false"/>
-      <property name="timezone" type="string" value="Asia/Kolkata"/>
+      <property name="timezone" type="string" value=""/>
     </property>
     <property name="plugin-9" type="string" value="separator">
       <property name="style" type="uint" value="0"/>
@@ -1080,11 +1080,11 @@ if pgrep -x xfdesktop >/dev/null 2>&1 || pgrep -x xfwm4 >/dev/null 2>&1; then
     sleep 1
     su -s /bin/bash - "$CUSTOM_USER" -c "DISPLAY=:0 nohup xfdesktop >/dev/null 2>&1 &" 2>/dev/null || true
     su -s /bin/bash - "$CUSTOM_USER" -c "DISPLAY=:0 nohup xfwm4 --replace >/dev/null 2>&1 &" 2>/dev/null || true
+    su -s /bin/bash - "$CUSTOM_USER" -c "DISPLAY=:0 nohup xfsettingsd > /dev/null 2>&1 &" 2>/dev/null || true
+    sleep 1
 else
     echo "ShellSpace: No XFCE session running — skip daemon reload"
 fi
-su -s /bin/bash - "$CUSTOM_USER" -c "DISPLAY=:0 nohup xfsettingsd > /dev/null 2>&1 &" 2>/dev/null
-sleep 1
 
 echo "ShellSpace: Customization Complete!"
 echo "------------------------------------------------"

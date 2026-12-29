@@ -2291,7 +2291,7 @@ fun HelpAndSupportStep(
             ),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/tutorial/setup_shellspace.md"))
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/BUILDING.md"))
                 context.startActivity(intent)
             }
         ) {
@@ -2307,21 +2307,21 @@ fun HelpAndSupportStep(
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text("ShellSpace Setup", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Step-by-Step Installation", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text("Build & Installation Guide", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
         }
         
         Spacer(modifier = Modifier.height(16.dp))
         
-        // Debian PRoot Link
+        // Architecture Guide Link
         androidx.compose.material3.Card(
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
             ),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/tutorial/setup_debian_proot.md"))
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/ARCHITECTURE.md"))
                 context.startActivity(intent)
             }
         ) {
@@ -2329,22 +2329,22 @@ fun HelpAndSupportStep(
                 androidx.compose.foundation.Image(painter = painterResource(id = R.drawable.distro_debian), contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text("Debian PRoot", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Rootless Installation Guide", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text("PRoot & Chroot Architecture", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("How ShellSpace runs Linux", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
         }
         
         Spacer(modifier = Modifier.height(16.dp))
         
-        // Debian Chroot Link
+        // GPU Acceleration Guide Link
         androidx.compose.material3.Card(
             colors = androidx.compose.material3.CardDefaults.cardColors(
                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
             ),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().clickable {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/tutorial/setup_debian_chroot.md"))
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/ayush-code303/ShellSpace/blob/main/docs/GPU_ACCELERATION.md"))
                 context.startActivity(intent)
             }
         ) {
@@ -2352,8 +2352,8 @@ fun HelpAndSupportStep(
                 androidx.compose.foundation.Image(painter = painterResource(id = R.drawable.distro_debian), contentDescription = null, modifier = Modifier.size(32.dp))
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text("Debian Chroot", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text("Rooted Installation Guide", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+                    Text("GPU Acceleration Guide", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Turnip, PanVK & VirGL Setup", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
         }

@@ -661,6 +661,7 @@ class OnboardingInstallRunner(private val ctx: Context) {
         // captureInChroot already base64-wraps once via shellspace_chroot b64.
         // Nested echo|base64 is redundant and bloated host su -c strings.
         // guest_b64 prefers /bin/bash when present, else /bin/sh (Alpine minirootfs).
+        val runGen = generation.get()
         val body = "export PYTHONUNBUFFERED=1\n$scriptBody"
         val result = RootShell.captureInChroot(
             body,
@@ -669,7 +670,7 @@ class OnboardingInstallRunner(private val ctx: Context) {
             chrootPath = chrootPath,
             timeoutMs = 0L,
             onLine = { line ->
-                if (line.isNotBlank()) log(phases, phaseIndex, onProgress, line)
+                if (!isStale(runGen) && line.isNotBlank()) log(phases, phaseIndex, onProgress, line)
             },
             processHolder = activeProcess
         )

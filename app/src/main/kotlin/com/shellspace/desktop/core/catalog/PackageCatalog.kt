@@ -116,7 +116,10 @@ object PackageCatalog {
             packageOverrides = mapOf(
                 PackageManagerType.APT to "python3 python3-pip python3-venv",
                 PackageManagerType.APK to "python3 py3-pip",
-                PackageManagerType.PACMAN to "python python-pip"
+                PackageManagerType.DNF to "python3 python3-pip",
+                PackageManagerType.PACMAN to "python python-pip",
+                PackageManagerType.XBPS to "python3 python3-pip",
+                PackageManagerType.ZYPPER to "python3 python3-pip"
             )
         ),
         CatalogPackage(
@@ -133,7 +136,10 @@ object PackageCatalog {
             packageOverrides = mapOf(
                 PackageManagerType.APT to "rustc cargo",
                 PackageManagerType.APK to "rust cargo",
-                PackageManagerType.PACMAN to "rust"
+                PackageManagerType.DNF to "rust cargo",
+                PackageManagerType.PACMAN to "rust",
+                PackageManagerType.XBPS to "rust",
+                PackageManagerType.ZYPPER to "rust cargo"
             )
         ),
         CatalogPackage(
@@ -166,7 +172,9 @@ object PackageCatalog {
             packageOverrides = mapOf(
                 PackageManagerType.APT to "qemu-system-arm qemu-utils",
                 PackageManagerType.PACMAN to "qemu-system-aarch64",
-                PackageManagerType.DNF to "qemu-system-aarch64"
+                PackageManagerType.DNF to "qemu-system-aarch64",
+                PackageManagerType.XBPS to "qemu",
+                PackageManagerType.ZYPPER to "qemu-arm"
             )
         ),
         CatalogPackage(
@@ -182,7 +190,10 @@ object PackageCatalog {
             gui = false,
             packageOverrides = mapOf(
                 PackageManagerType.APT to "qemu-system-x86 qemu-utils",
-                PackageManagerType.PACMAN to "qemu-system-x86"
+                PackageManagerType.DNF to "qemu-system-x86",
+                PackageManagerType.PACMAN to "qemu-system-x86",
+                PackageManagerType.XBPS to "qemu",
+                PackageManagerType.ZYPPER to "qemu-x86"
             )
         ),
         CatalogPackage(

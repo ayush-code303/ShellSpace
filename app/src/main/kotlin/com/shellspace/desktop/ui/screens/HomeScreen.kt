@@ -174,11 +174,28 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(6.dp))
 
         // Distinct ShellSpace Workstation Hero Strip
+        val isLive = session?.phase == DesktopSession.Phase.Running
+        val isStarting = session?.phase == DesktopSession.Phase.Starting
+        val badgeColor = when {
+            isLive -> Color(0xFF34D399)
+            isStarting -> Color(0xFFFBBF24)
+            else -> Color(0xFF60A5FA)
+        }
+        val badgeText = when {
+            isLive -> "LIVE"
+            isStarting -> "STARTING"
+            else -> "READY"
+        }
+        val workstationSummary = when {
+            installedDistros.isEmpty() -> "No distro installed yet • open Distros tab"
+            installedDistros.size == 1 -> "1 distro ready • PRoot & Chroot"
+            else -> "${installedDistros.size} distros ready • PRoot & Chroot"
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(
                     Brush.horizontalGradient(
                         listOf(
@@ -192,53 +209,54 @@ fun HomeScreen(
                     1.dp,
                     Brush.linearGradient(
                         listOf(
-                            Color(0xFF60A5FA).copy(alpha = 0.35f),
-                            Color(0xFF8B5CF6).copy(alpha = 0.25f)
+                            badgeColor.copy(alpha = 0.40f),
+                            Color(0xFF8B5CF6).copy(alpha = 0.22f)
                         )
                     ),
-                    RoundedCornerShape(18.dp)
+                    RoundedCornerShape(20.dp)
                 )
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 15.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Workstation",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = "MY WORKSTATION",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF60A5FA),
-                    letterSpacing = 0.8.sp
+                    letterSpacing = 1.sp
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "${installedDistros.size} ready • ${DistroRepository.supportedDistros.size} available",
-                    fontSize = 14.sp,
+                    text = workstationSummary,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFF1F5F9)
                 )
             }
-            Box(
+            Spacer(modifier = Modifier.width(10.dp))
+            Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(
-                        if (session != null) Color(0xFF34D399).copy(alpha = 0.16f)
-                        else Color(0xFF60A5FA).copy(alpha = 0.14f)
-                    )
-                    .border(
-                        1.dp,
-                        if (session != null) Color(0xFF34D399).copy(alpha = 0.45f)
-                        else Color(0xFF60A5FA).copy(alpha = 0.35f),
-                        RoundedCornerShape(50)
-                    )
-                    .padding(horizontal = 11.dp, vertical = 5.dp)
+                    .background(badgeColor.copy(alpha = 0.16f))
+                    .border(1.dp, badgeColor.copy(alpha = 0.45f), RoundedCornerShape(50))
+                    .padding(horizontal = 11.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(badgeColor)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (session != null) "LIVE" else "STANDBY",
+                    text = badgeText,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (session != null) Color(0xFF34D399) else Color(0xFF93C5FD),
-                    letterSpacing = 0.9.sp
+                    color = badgeColor,
+                    letterSpacing = 0.8.sp
                 )
             }
         }
@@ -697,6 +715,10 @@ fun HomeScreen(
                 }
                 cm.setPrimaryClip(ClipData.newPlainText("desktop_log", text))
                 android.widget.Toast.makeText(context, "Log copied", android.widget.Toast.LENGTH_SHORT).show()
+            },
+            onClear = {
+                DesktopLauncher.clearLog(context)
+                android.widget.Toast.makeText(context, "Log cleared", android.widget.Toast.LENGTH_SHORT).show()
             }
         )
     }
@@ -742,23 +764,21 @@ private fun DesktopLogsDialog(
     phase: DesktopLauncher.Phase,
     onDismiss: () -> Unit,
     onOpenX11: () -> Unit,
-    onCopy: () -> Unit
+    onCopy: () -> Unit,
+    onClear: () -> Unit
 ) {
     val scroll = rememberScrollState()
     LaunchedEffect(logText) {
         scroll.animateScrollTo(scroll.maxValue)
     }
 
-    // Dark primary is near-black — prefer cream secondary + light surfaces for contrast.
-    val titleColor = MaterialTheme.colorScheme.onBackground
-    val accent = MaterialTheme.colorScheme.secondary
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    val logFg = Color(0xFFE8EAED)
-    val logBg = Color(0xFF101214)
+    val accent = Color(0xFF60A5FA)
+    val logFg = Color(0xFFE2E8F0)
+    val logBg = Color(0xFF050A14)
     val phaseLabel = when (phase) {
         DesktopLauncher.Phase.Starting -> "Starting…"
-        DesktopLauncher.Phase.Running -> "Running"
-        DesktopLauncher.Phase.Idle -> "Idle"
+        DesktopLauncher.Phase.Running -> "Live"
+        DesktopLauncher.Phase.Idle -> "Stopped / Ready"
     }
     val phaseIcon = when (phase) {
         DesktopLauncher.Phase.Starting -> Icons.Filled.Sync
@@ -766,9 +786,9 @@ private fun DesktopLogsDialog(
         DesktopLauncher.Phase.Idle -> Icons.Filled.Schedule
     }
     val phaseTint = when (phase) {
-        DesktopLauncher.Phase.Starting -> accent
-        DesktopLauncher.Phase.Running -> Color(0xFF69F0AE)
-        DesktopLauncher.Phase.Idle -> muted
+        DesktopLauncher.Phase.Starting -> Color(0xFFFBBF24)
+        DesktopLauncher.Phase.Running -> Color(0xFF34D399)
+        DesktopLauncher.Phase.Idle -> Color(0xFF94A3B8)
     }
 
     androidx.compose.ui.window.Dialog(
@@ -778,10 +798,11 @@ private fun DesktopLogsDialog(
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.75f),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp
+                .fillMaxHeight(0.76f)
+                .border(1.dp, accent.copy(alpha = 0.25f), RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+            color = Color(0xFF0B1222),
+            tonalElevation = 8.dp
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(
@@ -793,32 +814,48 @@ private fun DesktopLogsDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.DesktopWindows,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(28.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(accent.copy(alpha = 0.14f))
+                                .border(1.dp, accent.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.DesktopWindows,
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column {
                             Text(
-                                "Graphical Desktop Log",
+                                "Desktop Console",
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = titleColor
+                                fontSize = 17.sp,
+                                color = Color(0xFFF8FAFC)
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.height(2.dp))
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(phaseTint.copy(alpha = 0.14f))
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(
                                     imageVector = phaseIcon,
                                     contentDescription = null,
                                     tint = phaseTint,
-                                    modifier = Modifier.size(14.dp)
+                                    modifier = Modifier.size(12.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     phaseLabel,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = phaseTint
                                 )
                             }
@@ -828,27 +865,27 @@ private fun DesktopLogsDialog(
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = "Close",
-                            tint = titleColor
+                            tint = Color(0xFFCBD5E1)
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(12.dp))
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(logBg)
                         .border(
-                            BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
-                            RoundedCornerShape(12.dp)
+                            BorderStroke(1.dp, Color(0xFF1E293B)),
+                            RoundedCornerShape(14.dp)
                         )
                         .padding(12.dp)
                 ) {
                     Text(
-                        text = logText.ifBlank { "Waiting for desktop output…" },
+                        text = logText.ifBlank { "No desktop logs yet. Tap Start on a distro to launch." },
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
+                        fontSize = 11.5.sp,
                         lineHeight = 16.sp,
                         color = logFg,
                         modifier = Modifier
@@ -862,39 +899,52 @@ private fun DesktopLogsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
+                        onClick = onClear,
+                        modifier = Modifier.weight(0.75f).height(46.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFFCBD5E1)
+                        ),
+                        border = BorderStroke(1.dp, Color(0xFF334155))
+                    ) {
+                        Text("Clear", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    }
+                    OutlinedButton(
                         onClick = onCopy,
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(0.85f).height(46.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = accent
                         ),
-                        border = BorderStroke(1.5.dp, accent.copy(alpha = 0.75f))
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ContentCopy,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Copy", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Copy", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
                     Button(
                         onClick = onOpenX11,
                         enabled = phase != DesktopLauncher.Phase.Idle,
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1.1f).height(46.dp),
+                        shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF00E5FF),
-                            contentColor = Color.Black,
-                            disabledContainerColor = Color(0xFF00E5FF).copy(alpha = 0.28f),
-                            disabledContentColor = Color.Black.copy(alpha = 0.45f)
+                            containerColor = Color(0xFF38BDF8),
+                            contentColor = Color(0xFF04111D),
+                            disabledContainerColor = Color(0xFF1E293B),
+                            disabledContentColor = Color(0xFF64748B)
                         )
                     ) {
                         Icon(
                             imageVector = Icons.Filled.OpenInNew,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text("Open X11", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Open X11", fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }

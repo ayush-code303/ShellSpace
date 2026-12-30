@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.3.0 — 2026-12-30
+
+### Fixed
+- **Critical GUI Desktop Start Bug (Stuck on `Starting…` after `Stop`)**: In `DesktopLauncher.kt`, `guiUserStopping` remained `true` after stopping a desktop, causing subsequent manual `Start` attempts to return early from `prepareHost()` without launching `start_gui.sh` and leaving the UI permanently stuck on `Starting…` / `LIVE`. Introduced a monotonic `startGeneration` token, reset `guiUserStopping = false` on every `start()`, and guarded all async callbacks (`prepareHost`, chroot probe, `start` `onLine`/`onDone`, `stop` chroot thread/`onDone`).
+- **Accurate Home Workstation Status**: Matched the top Workstation pill badge to the real session phase (`LIVE` / `STARTING` / `READY`) instead of showing green `LIVE` during startup, and replaced the confusing `31 available` count with clear distro status copy.
+- **Stale Settings Copy**: Updated the `External Termux` setting description to remove the outdated `ShellSpace ≤ v1.8.0` reference.
+
+### Added
+- **Redesigned Desktop Console (Log Dialog)**: Dark-navy modal surface, recessed obsidian terminal view, accurate status pill (`Stopped / Ready` / `Starting…` / `Live`), and **Clear**, **Copy**, and **Open X11** actions backed by `DesktopLauncher.clearLog()`.
+- **Redesigned Active Desktop Card**: Dark-navy gradient card with glowing status accent bar, `LIVE` / `STARTING` pill badge, and high-contrast Open / Stop / Logs buttons.
+- **Redesigned Settings Screen**: Compact Workstation brand header with `HOST OK` badge, grouped rounded section cards (`Environment`, `Linux Containers`, `Help & Actions`, `Community & Credits`), tinted rounded icon chips, and clean hairline dividers.
+- **Refined Welcome Screen**: Slightly taller hero panther card, friendlier `Self-Contained` pill, and `"No root required • Guided setup takes only a few minutes"` caption above `Launch Setup`.
+
 ## v1.2.0 — 2026-12-29
 
 ### Added

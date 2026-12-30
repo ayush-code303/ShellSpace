@@ -67,6 +67,8 @@ object DesktopLauncher {
     private val healthyLineSeen = AtomicBoolean(false)
     /** Ensures [onResult] is invoked at most once per start. */
     private val startResultDelivered = AtomicBoolean(false)
+    /** Monotonic token bumped on every start() and stop() to eliminate async race/stuck states. */
+    private val startGeneration = java.util.concurrent.atomic.AtomicInteger(0)
 
     enum class StartDecision {
         ALLOW,
@@ -128,7 +130,9 @@ object DesktopLauncher {
             return
         }
 
-        // Claim slot before async prepareHost
+        // Claim slot and reset stop flag BEFORE async prepareHost (fixes permanent Starting lock after Stop).
+        val myGen = startGeneration.incrementAndGet()
+        guiUserStopping = false
         startInFlight = true
         desktopType = desktop
         this.gpuRuntime = gpuRuntime
@@ -136,13 +140,17 @@ object DesktopLauncher {
             it.copy(
                 phase = Phase.Starting,
                 distroId = distroId,
-                desktop = desktop
+                desktop = desktop,
+                lastError = null
             )
         }
 
         TerminalLauncher.prepareHost(app) { ok ->
-            if (guiUserStopping) {
-                startInFlight = false
+            if (guiUserStopping || startGeneration.get() != myGen) {
+                if (startGeneration.get() == myGen) {
+                    startInFlight = false
+                    _ui.update { it.copy(phase = Phase.Idle, displayReady = false) }
+                }
                 return@prepareHost
             }
             if (!ok) {
@@ -166,14 +174,17 @@ object DesktopLauncher {
                     RootShell.resolveBusyBox()
                     val installed = TerminalLauncher.isChrootInstalled(path)
                     main.post {
-                        if (guiUserStopping) {
-                            startInFlight = false
+                        if (guiUserStopping || startGeneration.get() != myGen) {
+                            if (startGeneration.get() == myGen) {
+                                startInFlight = false
+                                _ui.update { it.copy(phase = Phase.Idle, displayReady = false) }
+                            }
                         } else if (!installed) {
                             startInFlight = false
                             toast(app, "Chroot not installed. Complete install first.")
                             finishStart(app, distroId, false, "Chroot not installed", onResult)
                         } else {
-                            continueStart(app, distroId, method, profile, onResult)
+                            continueStart(app, distroId, method, profile, myGen, onResult)
                         }
                     }
                 }.start()
@@ -188,7 +199,7 @@ object DesktopLauncher {
                 }
             }
 
-            continueStart(app, distroId, method, profile, onResult)
+            continueStart(app, distroId, method, profile, myGen, onResult)
         }
     }
 
@@ -197,8 +208,16 @@ object DesktopLauncher {
         distroId: String,
         method: String,
         profile: com.shellspace.desktop.core.install.DistroInstallProfile?,
+        myGen: Int,
         onResult: ((Boolean) -> Unit)?
     ) {
+        if (guiUserStopping || startGeneration.get() != myGen) {
+            if (startGeneration.get() == myGen) {
+                startInFlight = false
+                _ui.update { it.copy(phase = Phase.Idle, displayReady = false) }
+            }
+            return
+        }
         val currentSession = DesktopSessionQuery.current(app, _ui.value)
         if (currentSession != null && currentSession.distroId != distroId) {
             startInFlight = false
@@ -278,6 +297,7 @@ object DesktopLauncher {
             args,
             envMap = envMap.takeIf { it.isNotEmpty() },
             onLine = { line ->
+                if (startGeneration.get() != myGen) return@runStreamedCancelable
                 GuiDesktopLog.append(app, line)
                 appendLive(line)
                 if (isDesktopReadyLine(line)) {
@@ -285,6 +305,7 @@ object DesktopLauncher {
                 }
             },
             onDone = { code ->
+                if (startGeneration.get() != myGen) return@runStreamedCancelable
                 GuiDesktopLog.append(app, "[exit $code]")
                 appendLive("[exit $code]")
                 when {
@@ -315,6 +336,7 @@ object DesktopLauncher {
     fun stop(ctx: Context, distroId: String, onDone: (() -> Unit)? = null) {
         val app = ctx.applicationContext
         val method = methodFor(distroId)
+        val stopGen = startGeneration.incrementAndGet()
         guiUserStopping = true
         startInFlight = false
 
@@ -362,30 +384,34 @@ object DesktopLauncher {
         }
         toast(app, "Stopping desktop…")
         val launchStop = {
-            val envMap = HashMap<String, String>()
-            RootShell.cachedBusyBox()?.let { envMap["SHELLSPACE_BB"] = it }
-            guiShellJob = ShellCommandRunner.runStreamedCancelable(
-                app,
-                arrayOf(bash, script.absolutePath, stopArg),
-                envMap = envMap.takeIf { it.isNotEmpty() },
-                onLine = { line ->
-                    GuiDesktopLog.append(app, line)
-                    appendLive(line)
-                },
-                onDone = { code ->
-                    GuiDesktopLog.append(app, "[exit $code]")
-                    appendLive("[exit $code]")
-                    _ui.update {
-                        it.copy(
-                            phase = Phase.Idle,
-                            displayReady = false,
-                            logsAvailable = GuiDesktopLog.hasContent(app),
-                            logText = GuiDesktopLog.read(app)
-                        )
+            if (startGeneration.get() == stopGen) {
+                val envMap = HashMap<String, String>()
+                RootShell.cachedBusyBox()?.let { envMap["SHELLSPACE_BB"] = it }
+                guiShellJob = ShellCommandRunner.runStreamedCancelable(
+                    app,
+                    arrayOf(bash, script.absolutePath, stopArg),
+                    envMap = envMap.takeIf { it.isNotEmpty() },
+                    onLine = { line ->
+                        GuiDesktopLog.append(app, line)
+                        appendLive(line)
+                    },
+                    onDone = { code ->
+                        GuiDesktopLog.append(app, "[exit $code]")
+                        appendLive("[exit $code]")
+                        if (startGeneration.get() == stopGen) {
+                            _ui.update {
+                                it.copy(
+                                    phase = Phase.Idle,
+                                    displayReady = false,
+                                    logsAvailable = GuiDesktopLog.hasContent(app),
+                                    logText = GuiDesktopLog.read(app)
+                                )
+                            }
+                        }
+                        onDone?.invoke()
                     }
-                    onDone?.invoke()
-                }
-            )
+                )
+            }
         }
         if (method == "chroot") {
             Thread {
@@ -396,7 +422,7 @@ object DesktopLauncher {
         } else {
             launchStop()
         }
-        // Immediate idle for Open X11 button (stop stream may still print)
+        // Immediate idle for UI (stop stream may still print)
         _ui.update {
             it.copy(
                 phase = Phase.Idle,
@@ -413,6 +439,12 @@ object DesktopLauncher {
     }
 
     fun readLog(ctx: Context): String = GuiDesktopLog.read(ctx.applicationContext)
+
+    fun clearLog(ctx: Context) {
+        val app = ctx.applicationContext
+        GuiDesktopLog.clear(app)
+        _ui.update { it.copy(logText = "", logsAvailable = false) }
+    }
 
     // ── private ────────────────────────────────────────────────────────────
 

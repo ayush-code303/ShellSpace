@@ -265,7 +265,7 @@ private fun WelcomePage(onNext: () -> Unit) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(198.dp)
+                    .height(212.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(Color(0xFF070D19))
                     .border(
@@ -293,7 +293,7 @@ private fun WelcomePage(onNext: () -> Unit) {
                             Brush.verticalGradient(
                                 listOf(
                                     Color.Transparent,
-                                    Color(0xFF070D19).copy(alpha = 0.25f),
+                                    Color(0xFF070D19).copy(alpha = 0.20f),
                                     Color(0xFF070D19).copy(alpha = 0.90f)
                                 )
                             )
@@ -347,7 +347,7 @@ private fun WelcomePage(onNext: () -> Unit) {
                     Column {
                         Text(
                             text = "ShellSpace",
-                            fontSize = 26.sp,
+                            fontSize = 27.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Color(0xFFF8FAFC),
                             letterSpacing = 0.3.sp
@@ -396,12 +396,19 @@ private fun WelcomePage(onNext: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 WelcomeStatPill(label = "12 Distros", accent = ShellSpaceAccentCyan, modifier = Modifier.weight(1f))
-                WelcomeStatPill(label = "Zero Termux", accent = ShellSpaceAccentViolet, modifier = Modifier.weight(1f))
+                WelcomeStatPill(label = "Self-Contained", accent = ShellSpaceAccentViolet, modifier = Modifier.weight(1f))
                 WelcomeStatPill(label = "X11 + Audio", accent = BrandCream, modifier = Modifier.weight(1f))
             }
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "No root required • Guided setup takes only a few minutes",
+            fontSize = 11.5.sp,
+            color = colors.onBackground.copy(alpha = 0.58f),
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(10.dp))
 
         // Get Started CTA
         ShellSpacePrimaryButton(

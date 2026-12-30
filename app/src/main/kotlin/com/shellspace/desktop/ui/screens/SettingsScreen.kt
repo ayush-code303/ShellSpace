@@ -57,6 +57,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -148,245 +149,242 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                "App",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(start = 4.dp, bottom = 2.dp)
-            )
-
-            // F-Droid (shellspace) flavor only: its manifest declares the permission, Play's does not.
-            if (SharedStorageAccess.declared(context)) {
-                var lifecycleKey by remember { mutableIntStateOf(0) }
-                val lifecycleOwner = LocalLifecycleOwner.current
-                DisposableEffect(lifecycleOwner) {
-                    val observer = LifecycleEventObserver { _, e ->
-                        if (e == Lifecycle.Event.ON_RESUME) lifecycleKey++
+            // Compact ShellSpace Workstation Header
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(
+                                Color(0xFF0F1E38),
+                                Color(0xFF141833),
+                                Color(0xFF0B1325)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                Color(0xFF60A5FA).copy(alpha = 0.42f),
+                                Color(0xFF8B5CF6).copy(alpha = 0.28f)
+                            )
+                        ),
+                        RoundedCornerShape(22.dp)
+                    )
+                    .padding(16.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_logo),
+                        contentDescription = "ShellSpace Logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .border(1.dp, Color(0xFF60A5FA).copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "ShellSpace",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFF8FAFC)
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "v${com.shellspace.desktop.BuildConfig.VERSION_NAME} • ARM64 Workstation",
+                            fontSize = 12.5.sp,
+                            color = Color(0xFF94A3B8)
+                        )
                     }
-                    lifecycleOwner.lifecycle.addObserver(observer)
-                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color(0xFF34D399).copy(alpha = 0.14f))
+                            .border(1.dp, Color(0xFF34D399).copy(alpha = 0.4f), RoundedCornerShape(50))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            "HOST OK",
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF34D399),
+                            letterSpacing = 0.7.sp
+                        )
+                    }
                 }
-                val granted = remember(lifecycleKey) { SharedStorageAccess.granted() }
-                SettingsNavCard(
-                    icon = Icons.Default.SdStorage,
-                    title = "Shared storage",
-                    subtitle = if (granted) "Allowed: /sdcard and /storage (SD, USB OTG) are mounted in guests"
-                    else "Not allowed: guests cannot see /sdcard or USB drives. Tap, then enable All files access",
-                    onClick = { SharedStorageAccess.openSettings(context) }
+            }
+
+            SettingsSectionLabel("ENVIRONMENT")
+            SettingsGroupCard {
+                if (SharedStorageAccess.declared(context)) {
+                    var lifecycleKey by remember { mutableIntStateOf(0) }
+                    val lifecycleOwner = LocalLifecycleOwner.current
+                    DisposableEffect(lifecycleOwner) {
+                        val observer = LifecycleEventObserver { _, e ->
+                            if (e == Lifecycle.Event.ON_RESUME) lifecycleKey++
+                        }
+                        lifecycleOwner.lifecycle.addObserver(observer)
+                        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                    }
+                    val granted = remember(lifecycleKey) { SharedStorageAccess.granted() }
+                    SettingsGroupRow(
+                        icon = Icons.Default.SdStorage,
+                        accent = if (granted) Color(0xFF34D399) else Color(0xFFFBBF24),
+                        title = "Shared Storage",
+                        subtitle = if (granted) "/sdcard and USB OTG mounted in guests"
+                        else "Tap to enable All files access",
+                        onClick = { SharedStorageAccess.openSettings(context) }
+                    )
+                    SettingsRowDivider()
+                }
+                if (com.shellspace.desktop.core.system.PhantomProcessFixer.applicable()) {
+                    var showPhantom by remember { mutableStateOf(false) }
+                    val phantomState = com.shellspace.desktop.core.system.PhantomProcessFixer.state(context)
+                    val isDisabled = phantomState == com.shellspace.desktop.core.system.PhantomProcessFixer.State.DISABLED
+                    SettingsGroupRow(
+                        icon = Icons.Default.Warning,
+                        accent = if (isDisabled) Color(0xFF34D399) else Color(0xFFF59E0B),
+                        title = "Process Killer Fix",
+                        subtitle = when (phantomState) {
+                            com.shellspace.desktop.core.system.PhantomProcessFixer.State.DISABLED -> "Disabled — desktops won't be killed"
+                            com.shellspace.desktop.core.system.PhantomProcessFixer.State.ENABLED -> "Enabled — tap to disable via Root, Shizuku or ADB"
+                            else -> "Check status & fix via Root, Shizuku or ADB"
+                        },
+                        onClick = { showPhantom = true }
+                    )
+                    if (showPhantom) {
+                        com.shellspace.desktop.ui.components.PhantomProcessDialog(warning = false) { showPhantom = false }
+                    }
+                    SettingsRowDivider()
+                }
+                SettingsGroupRow(
+                    icon = Icons.Default.Terminal,
+                    accent = Color(0xFF60A5FA),
+                    title = "Terminal",
+                    subtitle = "Font zoom, extra keys, and default shell",
+                    onClick = { onNavigateToTerminalSettings?.invoke() }
+                )
+                SettingsRowDivider()
+                SettingsGroupRow(
+                    icon = Icons.Default.DisplaySettings,
+                    accent = Color(0xFF38BDF8),
+                    title = "X11 Display",
+                    subtitle = "Scale, fullscreen, and touch/mouse input",
+                    onClick = { onNavigateToX11Settings?.invoke() }
+                )
+                SettingsRowDivider()
+                SettingsGroupRow(
+                    icon = Icons.Default.VolumeUp,
+                    accent = Color(0xFFA78BFA),
+                    title = "Audio",
+                    subtitle = "Host PulseAudio status, restart, and logs",
+                    onClick = { onNavigateToAudioSettings?.invoke() }
                 )
             }
-            if (com.shellspace.desktop.core.system.PhantomProcessFixer.applicable()) {
-                var showPhantom by remember { mutableStateOf(false) }
-                val phantomState = com.shellspace.desktop.core.system.PhantomProcessFixer.state(context)
-                SettingsNavCard(
+
+            SettingsSectionLabel("LINUX CONTAINERS")
+            SettingsGroupCard {
+                SettingsGroupRow(
+                    icon = Icons.Default.Storage,
+                    accent = Color(0xFFA78BFA),
+                    title = "Chroot Storage",
+                    subtitle = "Rooted installs, disk usage, and orphan cleanup",
+                    onClick = { onNavigateToChrootSettings?.invoke() }
+                )
+                SettingsRowDivider()
+                SettingsGroupRow(
+                    icon = Icons.Default.Folder,
+                    accent = Color(0xFF38BDF8),
+                    title = "PRoot Containers",
+                    subtitle = "Rootless containers and app-storage size",
+                    onClick = { onNavigateToProotSettings?.invoke() }
+                )
+                SettingsRowDivider()
+                SettingsGroupRow(
+                    icon = Icons.Default.History,
+                    accent = Color(0xFF94A3B8),
+                    title = "External Termux",
+                    subtitle = "Inspect or clean leftover external Termux installs",
+                    onClick = { onNavigateToLegacyTermuxSettings?.invoke() }
+                )
+            }
+
+            SettingsSectionLabel("HELP & ACTIONS")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (onNavigateToOnboarding != null) {
+                    Button(
+                        onClick = { onNavigateToOnboarding() },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF3B82F6),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier.weight(1f).height(50.dp)
+                    ) {
+                        Text("Setup Guide", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
+                }
+                if (onNavigateToTroubleshooting != null) {
+                    OutlinedButton(
+                        onClick = { onNavigateToTroubleshooting() },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFF93C5FD)
+                        ),
+                        border = BorderStroke(1.dp, Color(0xFF60A5FA).copy(alpha = 0.45f)),
+                        modifier = Modifier.weight(1f).height(50.dp)
+                    ) {
+                        Text("Troubleshoot", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    }
+                }
+            }
+
+            SettingsSectionLabel("COMMUNITY & CREDITS")
+            SettingsGroupCard {
+                SettingsGroupRow(
+                    icon = Icons.Default.DisplaySettings,
+                    accent = Color(0xFF38BDF8),
+                    title = "Documentation",
+                    subtitle = "Guides, architecture, and GPU acceleration",
+                    onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace#readme") }
+                )
+                SettingsRowDivider()
+                SettingsGroupRow(
                     icon = Icons.Default.Warning,
-                    title = "Process killer fix",
-                    subtitle = "Phantom process killer: " + when (phantomState) {
-                        com.shellspace.desktop.core.system.PhantomProcessFixer.State.DISABLED -> "Disabled"
-                        com.shellspace.desktop.core.system.PhantomProcessFixer.State.ENABLED -> "Enabled. Tap to fix with Root, Shizuku or adb"
-                        else -> "Unknown. Tap to fix with Root, Shizuku or adb"
-                    },
-                    onClick = { showPhantom = true }
+                    accent = Color(0xFF60A5FA),
+                    title = "Issues & Feedback",
+                    subtitle = "Report bugs or request new distros",
+                    onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace/issues") }
                 )
-                if (showPhantom) {
-                    com.shellspace.desktop.ui.components.PhantomProcessDialog(warning = false) { showPhantom = false }
-                }
-            }
-            SettingsNavCard(
-                icon = Icons.Default.Terminal,
-                title = "Terminal",
-                subtitle = "Font zoom, extra keys, and guest shell",
-                onClick = { onNavigateToTerminalSettings?.invoke() }
-            )
-            SettingsNavCard(
-                icon = Icons.Default.DisplaySettings,
-                title = "X11 Display",
-                subtitle = "Scale, fullscreen, input for embedded X11",
-                onClick = { onNavigateToX11Settings?.invoke() }
-            )
-            SettingsNavCard(
-                icon = Icons.Default.VolumeUp,
-                title = "Audio",
-                subtitle = "Host PulseAudio status, start, restart, logs",
-                onClick = { onNavigateToAudioSettings?.invoke() }
-            )
-            SettingsNavCard(
-                icon = Icons.Default.Storage,
-                title = "Chroot",
-                subtitle = "Installed roots, size, kill orphan processes",
-                onClick = { onNavigateToChrootSettings?.invoke() }
-            )
-            SettingsNavCard(
-                icon = Icons.Default.Folder,
-                title = "PRoot",
-                subtitle = "Installed containers and app-storage size",
-                onClick = { onNavigateToProotSettings?.invoke() }
-            )
-            SettingsNavCard(
-                icon = Icons.Default.History,
-                title = "Legacy Termux",
-                subtitle = "Leftover PRoot installs from ShellSpace ≤ v1.8.0 live in the Termux app",
-                onClick = { onNavigateToLegacyTermuxSettings?.invoke() }
-            )
-
-            Text(
-                "Help",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp)
-            )
-
-            GlassSettingCard {
-                Column(
-                    Modifier.padding(16.dp).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (onNavigateToOnboarding != null) {
-                        // secondary = cream in dark theme — primary is near-black and vanishes on glass
-                        Button(
-                            onClick = { onNavigateToOnboarding() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.secondary,
-                                contentColor = MaterialTheme.colorScheme.onSecondary
-                            ),
-                            modifier = Modifier.fillMaxWidth().height(48.dp)
-                        ) {
-                            Text("Show onboarding", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    if (onNavigateToTroubleshooting != null) {
-                        Button(
-                            onClick = { onNavigateToTroubleshooting() },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.secondary
-                            ),
-                            border = BorderStroke(
-                                1.5.dp,
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f)
-                            ),
-                            modifier = Modifier.fillMaxWidth().height(48.dp)
-                        ) {
-                            Text("Troubleshoot", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
+                SettingsRowDivider()
+                SettingsGroupRow(
+                    icon = Icons.Rounded.Favorite,
+                    accent = Color(0xFFFBBF24),
+                    title = "Star on GitHub",
+                    subtitle = "ayush-code303/ShellSpace",
+                    onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace") }
+                )
             }
 
-            // About
-            GlassSettingCard {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(68.dp)
-                            .clip(RoundedCornerShape(20.dp))
-                            .border(
-                                1.dp,
-                                Color(0xFF60A5FA).copy(alpha = 0.45f),
-                                RoundedCornerShape(20.dp)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_logo),
-                            contentDescription = "ShellSpace Logo",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
+            // Open-source credits compact card
+            SettingsGroupCard {
+                Column(Modifier.padding(16.dp).fillMaxWidth()) {
                     Text(
-                        "ShellSpace",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    Text(
-                        "v${com.shellspace.desktop.BuildConfig.VERSION_NAME} • embedded terminal & X11",
+                        "Open-source License & Credits",
                         fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            GlassSettingCard(
-                onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace#readme") }
-            ) {
-                Row(
-                    Modifier.padding(20.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("📖", fontSize = 24.sp)
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            "Read documentation",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            "Setup guides and tutorials",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
-
-            GlassSettingCard(
-                onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace/issues") }
-            ) {
-                Row(
-                    Modifier.padding(20.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_github),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            "Issues & Feedback",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            "Report bugs, request distros, and follow updates",
-                            fontSize = 13.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
-                    }
-                }
-            }
-
-            GlassSettingCard {
-                Column(Modifier.padding(20.dp).fillMaxWidth()) {
-                    Text(
-                        "Open-source credits & license",
-                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = Color(0xFFE2E8F0),
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     listOf(
@@ -400,77 +398,54 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { openUrl(context, url) }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
+                            Text(name, color = Color(0xFFCBD5E1), fontSize = 13.5.sp)
                             Icon(
-                                Icons.Rounded.Favorite,
-                                null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
+                                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = Color(0xFF64748B),
+                                modifier = Modifier.size(18.dp)
                             )
-                            Spacer(Modifier.width(12.dp))
-                            Text(name, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
             }
 
+            // Maintainer card
             GlassSettingCard(onClick = { openUrl(context, "https://github.com/ayush-code303") }) {
-                Column(Modifier.padding(20.dp).fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(64.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_logo),
-                                contentDescription = "ShellSpace",
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                "Ayush",
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                            Text(
-                                "@ayush-code303",
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            }
-
-            GlassSettingCard(
-                onClick = { openUrl(context, "https://github.com/ayush-code303/ShellSpace") }
-            ) {
                 Row(
-                    Modifier.padding(20.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                    modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_star),
-                        contentDescription = null,
-                        tint = Color(0xFFFFD700),
-                        modifier = Modifier.size(22.dp)
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_logo),
+                        contentDescription = "ShellSpace",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(14.dp))
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        "Star this repository",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.secondary
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Maintained by Ayush",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFF8FAFC)
+                        )
+                        Text(
+                            "@ayush-code303",
+                            fontSize = 12.5.sp,
+                            color = Color(0xFF60A5FA)
+                        )
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = Color(0xFF64748B)
                     )
                 }
             }
@@ -481,59 +456,92 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsNavCard(
+private fun SettingsSectionLabel(label: String) {
+    Text(
+        text = label,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.ExtraBold,
+        color = Color(0xFF60A5FA),
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(start = 6.dp, top = 4.dp)
+    )
+}
+
+@Composable
+private fun SettingsGroupCard(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color(0xFF0C1425).copy(alpha = 0.90f))
+            .border(1.dp, Color(0xFF1E293B), RoundedCornerShape(20.dp))
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun SettingsRowDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 68.dp, end = 16.dp)
+            .height(1.dp)
+            .background(Color(0xFF1E293B).copy(alpha = 0.85f))
+    )
+}
+
+@Composable
+private fun SettingsGroupRow(
     icon: ImageVector,
+    accent: Color,
     title: String,
     subtitle: String,
     onClick: () -> Unit
 ) {
-    // Dark theme primary is near-black (filled surfaces); use secondary (cream) for icons.
-    val iconTint = MaterialTheme.colorScheme.secondary
-    val titleColor = MaterialTheme.colorScheme.onBackground
-    val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val chevronColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f)
-
-    GlassSettingCard(onClick = onClick) {
-        Row(
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
             modifier = Modifier
-                .padding(horizontal = 18.dp, vertical = 18.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(accent.copy(alpha = 0.15f))
+                .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(iconTint.copy(alpha = 0.16f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = titleColor
-                )
-                Text(
-                    subtitle,
-                    fontSize = 12.sp,
-                    color = subtitleColor
-                )
-            }
             Icon(
-                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                imageVector = icon,
                 contentDescription = null,
-                tint = chevronColor
+                tint = accent,
+                modifier = Modifier.size(20.dp)
             )
         }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFFF1F5F9)
+            )
+            Spacer(Modifier.height(1.dp))
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = Color(0xFF94A3B8)
+            )
+        }
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = Color(0xFF64748B),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
 

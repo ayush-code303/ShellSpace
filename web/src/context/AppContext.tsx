@@ -691,7 +691,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           break;
         case 'neofetch':
           nextLines.push(
-            '      /\\___/\\    ShellSpace v1.2.0',
+            '      /\\___/\\    ShellSpace v1.3.0',
             '     ( o   o )   ----------------------------',
             `     (  =^=  )   OS:      ${activeVm ? `${activeVm.name} (${activeVm.arch})` : `${persisted.installedDistro || 'Ubuntu 24.04'} (aarch64)`}`,
             `      )     (    DE:      ${(persisted.installedDE || 'xfce4').toUpperCase()} · ${displayPresetLabel}`,
@@ -1035,8 +1035,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsCheckingUpdate(true);
     await new Promise((r) => setTimeout(r, 550));
     setIsCheckingUpdate(false);
-    setUpdateCheckResult('ShellSpace v1.2.0 is up to date');
-    showToast('ShellSpace v1.2.0 is the latest release', 'success');
+    setUpdateCheckResult('ShellSpace v1.3.0 is up to date');
+    showToast('ShellSpace v1.3.0 is the latest release', 'success');
   }, [showToast]);
 
   const upgradablePackages = INITIAL_UPGRADABLE_PACKAGES.filter((p) =>
@@ -1064,7 +1064,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     displayPreset: persisted.displayPreset,
     displayPresetLabel,
     autoStartDesktop: persisted.autoStartDesktop,
-    appVersion: '1.2.0',
+    appVersion: '1.3.0',
     deviceInfo: {
       graphicsMode: persisted.hasRoot ? 'Mesa llvmpipe (chroot)' : 'Turnip / VirGL Vulkan',
       brand: 'ShellSpace',
